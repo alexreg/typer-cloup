@@ -114,10 +114,13 @@ def test_optional_container_conversion(kind):
     elif kind == "shell-quoted-list":
         args, expected = ["--paths", "'one file' two"], [Path("one file"), Path("two")]
     else:
-        args, expected = ["--paths", "one", "--paths", "two"], [
-            Path("one"),
-            Path("two"),
-        ]
+        args, expected = (
+            ["--paths", "one", "--paths", "two"],
+            [
+                Path("one"),
+                Path("two"),
+            ],
+        )
     result = runner.invoke(app, args)
     assert result.exit_code == 0, result.output
     assert values == [None, expected]

@@ -473,7 +473,8 @@ def solve_typer_info_defaults(typer_info: TyperInfo) -> TyperInfo:
         # Priority 2: Value was set in @subapp.callback()
         try:
             callback_value = getattr(
-                typer_info.typer_instance.registered_callback, name  # type: ignore
+                typer_info.typer_instance.registered_callback,  # type: ignore[union-attr]
+                name,
             )
             if not isinstance(callback_value, DefaultPlaceholder):
                 values[name] = callback_value
@@ -497,9 +498,9 @@ def solve_typer_info_defaults(typer_info: TyperInfo) -> TyperInfo:
 
 
 def get_group_from_info(group_info: TyperInfo) -> click.Group:
-    assert (
-        group_info.typer_instance
-    ), "A Typer instance is needed to generate a Click Group"
+    assert group_info.typer_instance, (
+        "A Typer instance is needed to generate a Click Group"
+    )
     commands: Dict[str, click.Command] = {}
     # Build sections without mutating the registered section objects.
     sections: Dict[cloup.Section, cloup.Section] = {}
@@ -954,9 +955,9 @@ def get_click_param(
         # Handle Tuples and Lists
         if lenient_issubclass(origin, List):
             main_type = get_args(main_type)[0]
-            assert not get_origin(
-                main_type
-            ), "List types with complex sub-types are not currently supported"
+            assert not get_origin(main_type), (
+                "List types with complex sub-types are not currently supported"
+            )
             if parameter_info.shell_quoted_list:
                 parameter_type = SHELL_QUOTED_LIST
             else:
@@ -964,9 +965,9 @@ def get_click_param(
         elif lenient_issubclass(origin, Tuple):  # type: ignore
             types = []
             for type_ in get_args(main_type):
-                assert not get_origin(
-                    type_
-                ), "Tuple types with complex sub-types are not currently supported"
+                assert not get_origin(type_), (
+                    "Tuple types with complex sub-types are not currently supported"
+                )
                 types.append(
                     get_click_type(annotation=type_, parameter_info=parameter_info)
                 )
@@ -984,7 +985,7 @@ def get_click_param(
     if is_tuple:
         convertor = generate_tuple_convertor(get_args(main_type))
     if isinstance(parameter_info, OptionInfo):
-        if main_type is bool and not (parameter_info.is_flag is False):
+        if main_type is bool and parameter_info.is_flag is not False:
             is_flag = True
             # Click doesn't accept a flag of type bool, only None, and then it sets it
             # to bool internally

@@ -19,7 +19,7 @@ def test_completion_complete_subcommand_bash():
             "_TYPER_COMPLETE_TESTING": "True",
         },
     )
-    assert "plain,delete\n" "plain,delete-all\n" in result.stdout
+    assert "plain,delete\nplain,delete-all\n" in result.stdout
 
 
 def test_completion_complete_subcommand_bash_invalid():
@@ -36,12 +36,7 @@ def test_completion_complete_subcommand_bash_invalid():
             "_TYPER_COMPLETE_TESTING": "True",
         },
     )
-    assert (
-        "plain,create\n"
-        "plain,delete\n"
-        "plain,delete-all\n"
-        "plain,init\n" in result.stdout
-    )
+    assert "plain,create\nplain,delete\nplain,delete-all\nplain,init\n" in result.stdout
 
 
 def test_completion_complete_subcommand_bash_argument():

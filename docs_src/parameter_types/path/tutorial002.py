@@ -12,7 +12,7 @@ def main(
         writable=False,
         readable=True,
         resolve_path=True,
-    )
+    ),
 ):
     text = config.read_text()
     typer.echo(f"Config file contents: {text}")

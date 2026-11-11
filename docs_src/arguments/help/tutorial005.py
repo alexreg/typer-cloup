@@ -4,7 +4,7 @@ import typer_cloup as typer
 def main(
     name: str = typer.Argument(
         "Wade Wilson", help="Who to greet", show_default="Deadpoolio the amazing's name"
-    )
+    ),
 ):
     typer.echo(f"Hello {name}")
 

@@ -46,7 +46,7 @@ def test_typer_shell_quoted_list():
 
     @app.command()
     def main(
-        names: List[str] = typer.Argument(..., shell_quoted_list=True, envvar="NAMES")
+        names: List[str] = typer.Argument(..., shell_quoted_list=True, envvar="NAMES"),
     ):
         for name in names:
             typer.echo(f"Hello {name}")

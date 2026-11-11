@@ -62,7 +62,7 @@ def test_choice_case_sensitivity(case_sensitive):
     def main(
         size: Literal["Large", "small"] = typer.Option(
             ..., case_sensitive=case_sensitive
-        )
+        ),
     ):
         values.append(size)
 

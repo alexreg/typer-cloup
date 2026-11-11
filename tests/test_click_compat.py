@@ -91,7 +91,7 @@ def test_argument_custom_metavar(default, metavar):
 
     @app.command()
     def main(
-        value: str = typer.Argument(default, metavar=metavar, help="Custom value")
+        value: str = typer.Argument(default, metavar=metavar, help="Custom value"),
     ):
         typer.echo(value)
 

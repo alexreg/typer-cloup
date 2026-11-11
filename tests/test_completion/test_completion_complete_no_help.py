@@ -19,7 +19,7 @@ def test_completion_complete_subcommand_zsh():
             "_TYPER_COMPLETE_TESTING": "True",
         },
     )
-    assert "plain\ncreate\n_\n" "plain\ndelete\n_\n" in result.stdout
+    assert "plain\ncreate\n_\nplain\ndelete\n_\n" in result.stdout
 
 
 def test_completion_complete_subcommand_fish():
@@ -36,4 +36,4 @@ def test_completion_complete_subcommand_fish():
             "_TYPER_COMPLETE_TESTING": "True",
         },
     )
-    assert "plain,create\n" "plain,delete\n" in result.stdout
+    assert "plain,create\nplain,delete\n" in result.stdout

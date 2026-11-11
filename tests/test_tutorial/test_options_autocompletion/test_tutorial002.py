@@ -22,11 +22,7 @@ def test_completion():
             "_TYPER_COMPLETE_TESTING": "True",
         },
     )
-    assert (
-        "plain\nCamila\n_\n"
-        "plain\nCarlos\n_\n"
-        "plain\nSebastian\n_\n" in result.stdout
-    )
+    assert "plain\nCamila\n_\nplain\nCarlos\n_\nplain\nSebastian\n_\n" in result.stdout
 
 
 def test_1():

@@ -12,7 +12,7 @@ runner = CliRunner()
 
 @pytest.fixture()
 def mod(monkeypatch):
-    with monkeypatch.context() as m:
+    with monkeypatch.context():
         monkeypatch.syspath_prepend(list(tutorial001.__path__)[0])
         from docs_src.subcommands.tutorial001 import main
 
