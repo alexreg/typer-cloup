@@ -24,6 +24,8 @@ from click.utils import get_app_dir as get_app_dir
 from click.utils import open_file as open_file
 
 from . import colors as colors
+from .core import TyperCommand as TyperCommand
+from .core import TyperGroup as TyperGroup
 from .main import Typer as Typer
 from .main import launch as launch
 from .main import run as run

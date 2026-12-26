@@ -112,9 +112,7 @@ class Typer:
                 ```python
                 import typer_cloup as typer
 
-                from typer_cloup.core import TyperGroup
-
-                app = typer.Typer(cls=TyperGroup)
+                app = typer.Typer(cls=typer.TyperGroup)
                 ```
                 """
             ),
