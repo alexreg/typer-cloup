@@ -350,7 +350,7 @@ class TyperOption(TyperParameterMixin, cloup.Option):
         # Duplicate all of Click's logic with two exceptions:
         # 1.  handle case when `ctx.auto_envvar_prefix` is empty string
         # 2.  to allow boolean flags with only names for False values as it's currently supported by Typer
-        #     Ref: https://typer-cloup.netlify.app/tutorial/parameter-types/bool/#only-names-for-false
+        #     Ref: https://typer-cloup.pages.dev/tutorial/parameter-types/bool/#only-names-for-false
 
         any_prefix_is_slash = False
 

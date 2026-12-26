@@ -2267,7 +2267,7 @@ def launch(
     ```python
     import typer_cloup as typer
 
-    typer.launch("https://typer-cloup.netlify.app/")
+    typer.launch("https://typer-cloup.pages.dev/")
     ```
 
     ```python

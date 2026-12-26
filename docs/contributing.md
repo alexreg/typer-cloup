@@ -48,7 +48,7 @@ older pre-commit runner. The upstream hook configuration uses prek's
 
 ## Docs
 
-The documentation uses [MkDocs](https://www.mkdocs.org/).
+The documentation uses [Zensical](https://zensical.org/).
 
 All the documentation is in Markdown format in the directory `./docs`.
 

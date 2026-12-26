@@ -1,5 +1,4 @@
 #!/usr/bin/env bash -e
 
-python3 -m mkdocs build
-
-cp ./docs/index.md ./README.md
+python scripts/docs.py build
+python scripts/docs.py generate-readme
