@@ -31,10 +31,15 @@
 
 ### Docs
 
+* 📝 Move maintainer procedures out of published docs
+* 📝 Migrate documentation to Zensical and Cloudflare Pages
 * 📝 Add API reference documentation
 
 ### Internal
 
+* 👷 Adopt upstream CI and release automation
+* 🔧 Align development tooling with upstream
+* 📦 Replace Flit with `pdm-backend`
 * 🔧 Disable `MD013` in markdownlint
 * 👷 Publish packages when GitHub releases are published
 * 🔧 Isolate coverage data during plain pytest runs
