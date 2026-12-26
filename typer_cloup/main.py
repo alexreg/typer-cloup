@@ -47,7 +47,12 @@ from .models import (
     Required,
     TyperInfo,
 )
-from .param_types import SHELL_QUOTED_LIST, ShellQuotedList, TyperChoice
+from .param_types import (
+    SHELL_QUOTED_LIST,
+    ShellQuotedList,
+    TyperChoice,
+    TyperLiteralChoice,
+)
 from .utils import get_params_from_function
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -1893,7 +1898,7 @@ def get_click_type(
             case_sensitive=parameter_info.case_sensitive,
         )
     elif get_origin(annotation) is Literal:
-        return click.Choice(
+        return TyperLiteralChoice(
             get_args(annotation),
             case_sensitive=parameter_info.case_sensitive,
         )

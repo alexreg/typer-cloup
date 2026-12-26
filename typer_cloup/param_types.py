@@ -19,6 +19,54 @@ class TyperChoice(click.Choice[ChoiceValue]):
         return value
 
 
+class TyperLiteralChoice(click.Choice[ChoiceValue]):
+    """Keep distinct literal choices even when their Python values compare equal."""
+
+    def _normalized_choices(self, ctx: click.Context | None) -> tuple[str, ...]:
+        return tuple(self.normalize_choice(choice, ctx) for choice in self.choices)
+
+    def convert(
+        self,
+        value: Any,
+        param: click.Parameter | None,
+        ctx: click.Context | None,
+    ) -> ChoiceValue:
+        normalized = self.normalize_choice(value, ctx)
+        for choice, label in zip(
+            self.choices, self._normalized_choices(ctx), strict=True
+        ):
+            if label == normalized:
+                return choice
+        self.fail(self.get_invalid_choice_message(value, ctx), param, ctx)
+
+    def get_metavar(self, param: click.Parameter, ctx: click.Context) -> str:
+        if param.param_type_name == "option" and not getattr(
+            param, "show_choices", True
+        ):
+            labels = tuple(
+                dict.fromkeys(
+                    click.types.convert_type(type(c)).name.upper() for c in self.choices
+                )
+            )
+        else:
+            labels = self._normalized_choices(ctx)
+        choices = "|".join(labels)
+        if param.required and param.param_type_name == "argument":
+            return f"{{{choices}}}"
+        return f"[{choices}]"
+
+    def get_missing_message(
+        self, param: click.Parameter, ctx: click.Context | None
+    ) -> str:
+        return "Choose from:\n\t" + ",\n\t".join(self._normalized_choices(ctx))
+
+    def get_invalid_choice_message(self, value: Any, ctx: click.Context | None) -> str:
+        labels = ", ".join(map(repr, self._normalized_choices(ctx)))
+        if len(self.choices) == 1:
+            return f"{value!r} is not {labels}."
+        return f"{value!r} is not one of {labels}."
+
+
 class ShellQuotedList(click.ParamType[list[str] | None, str | list[str] | None]):
     """A Click parameter type that splits strings using `shlex.split()`.
 

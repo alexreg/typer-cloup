@@ -90,3 +90,21 @@ def test_optional_choices():
     result = runner.invoke(app, ["--size", "large"])
     assert result.exit_code == 0, result.output
     assert values == [None, "large"]
+
+
+def test_equal_literal_values_keep_distinct_types():
+    app = typer.Typer()
+    values = []
+
+    @app.command()
+    def main(value: Literal[1, True]):
+        values.append(value)
+
+    for argument, expected in [("1", 1), ("True", True)]:
+        result = runner.invoke(app, [argument])
+        assert result.exit_code == 0, result.output
+        assert values[-1] == expected
+        assert type(values[-1]) is type(expected)
+
+    result = runner.invoke(app, ["--help"])
+    assert "{1|True}" in result.output
