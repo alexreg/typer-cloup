@@ -1,6 +1,6 @@
 [build-system]
-build-backend = "flit_core.buildapi"
-requires = ["flit_core ~= 3.10"]
+build-backend = "pdm.backend"
+requires = ["pdm-backend"]
 
 [project]
 authors = [
@@ -12,7 +12,6 @@ classifiers = [
   "Intended Audience :: Developers",
   "Intended Audience :: Information Technology",
   "Intended Audience :: System Administrators",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3",
@@ -33,9 +32,11 @@ dependencies = [
   "click >= 8.5.0, < 9.0",
   "cloup ~= 4.0",
 ]
-dynamic = ["version", "description"]
+description = "Typer, build great CLIs. Easy to code. Based on Python type hints."
+dynamic = ["version"]
 keywords = ["cli", "click", "cloup", "shell", "terminal", "typer", "typehints"]
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 maintainers = [
   {name = "Alexander Regueiro", email = "alex@noldorin.com"},
 ]
@@ -79,8 +80,21 @@ test = [
   "ruff == 0.17.3",
 ]
 
-[tool.flit.module]
-name = "typer_cloup"
+[tool.pdm]
+version = {source = "file", path = "typer_cloup/__init__.py"}
+distribution = true
+
+[tool.pdm.build]
+includes = ["typer_cloup/"]
+excludes = ["**/.mypy_cache/", "**/.pytest_cache/", "**/.ruff_cache/", "**/.DS_Store"]
+source-includes = [
+  ".coveragerc",
+  "docs/",
+  "docs_src/",
+  "mypy.ini",
+  "scripts/",
+  "tests/",
+]
 
 [tool.ruff]
 required-version = "==0.17.3"
