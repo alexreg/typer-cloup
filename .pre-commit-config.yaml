@@ -18,6 +18,11 @@ repos:
       - id: typos
         args: [--force-exclude]
 
+-   repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: d4df4cec471ce155946474590d7b95920f623ccb # v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+
 -   repo: local
     hooks:
       - id: local-ruff-check

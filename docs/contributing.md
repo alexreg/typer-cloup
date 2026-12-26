@@ -49,11 +49,9 @@ The documentation uses [Zensical](https://zensical.org/).
 
 All the documentation is in Markdown format in the directory `./docs`.
 
-To lint the repository's Markdown files, with Node.js and npm installed, run:
-
-```console
-npx markdownlint-cli2 '*.md' '.github/**/*.md' 'docs/**/*.md'
-```
+The hooks include Markdown linting. Run `uv run prek run --all-files` to check
+all files, or `uv run prek run markdownlint-cli2 --all-files` to check only
+Markdown. Prek manages the required Node.js environment automatically.
 
 Many of the tutorials have blocks of code.
 
