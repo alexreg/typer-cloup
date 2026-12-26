@@ -52,7 +52,7 @@ from .models import (
     Required,
     TyperInfo,
 )
-from .param_types import SHELL_QUOTED_LIST, TyperChoice
+from .param_types import SHELL_QUOTED_LIST, ShellQuotedList, TyperChoice
 from .utils import get_params_from_function
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -938,7 +938,12 @@ def get_click_param(
     parameter_type: Any = None
     is_flag = None
     origin = get_origin(main_type)
-    if parameter_info.type is not None:
+    # Explicit composite types describe the whole value, including its arity.
+    # Ordinary converters retain the container structure from the annotation.
+    if isinstance(parameter_info.type, (tuple, ShellQuotedList)) or (
+        isinstance(parameter_info.type, click.ParamType)
+        and parameter_info.type.is_composite
+    ):
         main_type = parameter_info.type
         parameter_type = parameter_info.type
     elif origin is not None:
@@ -949,30 +954,39 @@ def get_click_param(
                 if type_ is NoneType:
                     continue
                 types.append(type_)
-            assert len(types) == 1, "Typer currently doesn't support `Union` types"
-            main_type = types[0]
+            if len(types) == 1:
+                main_type = types[0]
+            else:
+                assert parameter_info.type is not None, (
+                    "Typer currently doesn't support `Union` types"
+                )
             origin = get_origin(main_type)
         # Handle Tuples and Lists
         if lenient_issubclass(origin, List):
             main_type = get_args(main_type)[0]
-            assert not get_origin(main_type), (
+            assert parameter_info.type is not None or not get_origin(main_type), (
                 "List types with complex sub-types are not currently supported"
             )
-            if parameter_info.shell_quoted_list:
+            if parameter_info.shell_quoted_list and parameter_info.type is None:
                 parameter_type = SHELL_QUOTED_LIST
             else:
                 is_list = True
         elif lenient_issubclass(origin, Tuple):  # type: ignore
             types = []
             for type_ in get_args(main_type):
-                assert not get_origin(type_), (
+                assert parameter_info.type is not None or not get_origin(type_), (
                     "Tuple types with complex sub-types are not currently supported"
                 )
                 types.append(
-                    get_click_type(annotation=type_, parameter_info=parameter_info)
+                    parameter_info.type
+                    if parameter_info.type is not None
+                    else get_click_type(annotation=type_, parameter_info=parameter_info)
                 )
             parameter_type = tuple(types)
             is_tuple = True
+    if parameter_type is None and parameter_info.type is not None:
+        main_type = parameter_info.type
+        parameter_type = parameter_info.type
     if parameter_type is None:
         parameter_type = get_click_type(
             annotation=main_type, parameter_info=parameter_info
@@ -983,7 +997,10 @@ def get_click_param(
             convertor=convertor, default_value=default_value
         )
     if is_tuple:
-        convertor = generate_tuple_convertor(get_args(main_type))
+        tuple_types = get_args(main_type)
+        if parameter_info.type is not None:
+            tuple_types = (parameter_info.type,) * len(tuple_types)
+        convertor = generate_tuple_convertor(tuple_types)
     if isinstance(parameter_info, OptionInfo):
         if main_type is bool and parameter_info.is_flag is not False:
             is_flag = True

@@ -1,6 +1,7 @@
-from typing import Any, List
+from typing import Annotated, Any, List
 
 import click.types
+import pytest
 
 import typer_cloup as typer
 from typer_cloup.param_types import SHELL_QUOTED_LIST
@@ -22,6 +23,84 @@ def test_typer_parameter_manual_type():
 
     result = runner.invoke(app, ["1", "2"])
     assert result.exit_code == 0
+
+
+@pytest.mark.parametrize("declaration", [typer.Option, typer.Argument])
+@pytest.mark.parametrize(
+    "converter",
+    [lambda value: int(value, 16), click.IntRange(10, 15)],
+    ids=["callable", "click-type"],
+)
+def test_custom_type_preserves_optional_list(declaration, converter):
+    app = typer.Typer()
+    callback_values = []
+    values = []
+
+    def callback(value):
+        callback_values.append(value)
+        return value
+
+    annotation = Annotated[
+        list[int] | None, declaration(type=converter, callback=callback)
+    ]
+
+    @app.command()
+    def main(items: annotation = None):
+        values.append(items)
+
+    result = runner.invoke(app)
+    assert result.exit_code == 0, result.output
+    assert values == callback_values == [None]
+
+    args = ["10", "11"] if isinstance(converter, click.ParamType) else ["a", "b"]
+    if declaration is typer.Option:
+        args = ["--items", args[0], "--items", args[1]]
+    result = runner.invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert values == callback_values == [None, [10, 11]]
+
+    args = ["--items", "invalid"] if declaration is typer.Option else ["invalid"]
+    result = runner.invoke(app, args)
+    assert result.exit_code == 2
+
+
+def test_custom_type_preserves_optional_tuple():
+    app = typer.Typer()
+    values = []
+
+    @app.command()
+    def main(
+        items: Annotated[
+            tuple[int, int] | None, typer.Option(type=lambda value: int(value, 16))
+        ] = None,
+    ):
+        values.append(items)
+
+    result = runner.invoke(app)
+    assert result.exit_code == 0, result.output
+    result = runner.invoke(app, ["--items", "a", "b"])
+    assert result.exit_code == 0, result.output
+    assert values == [None, (10, 11)]
+
+
+@pytest.mark.parametrize(
+    ("converter", "args", "expected"),
+    [
+        (click.Tuple([int, str]), ["4", "text"], (4, "text")),
+        (typer.ShellQuotedList(), ["'one file' two"], ["one file", "two"]),
+    ],
+)
+def test_explicit_container_types_override_annotation(converter, args, expected):
+    app = typer.Typer()
+    values = []
+
+    @app.command()
+    def main(items: Annotated[list[str], typer.Argument(type=converter)]):
+        values.append(items)
+
+    result = runner.invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert values == [expected]
 
 
 def test_typer_unprocessed():
