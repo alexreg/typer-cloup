@@ -11,8 +11,9 @@
     <a href="https://github.com/alexreg/typer-cloup/actions?query=workflow%3APublish" target="_blank">
         <img src="https://github.com/alexreg/typer-cloup/workflows/Publish/badge.svg" alt="Publish">
     </a>
-    <a href="https://coverage-badge.samuelcolvin.workers.dev/redirect/alexreg/typer-cloup" target="_blank">
-        <img src="https://coverage-badge.samuelcolvin.workers.dev/alexreg/typer-cloup.svg" alt="Coverage">
+    <a href="https://artifact-viewer.fastapicloud.dev/latest/alexreg/typer-cloup/test.yml/coverage-html/" target="_blank">
+        <img src="https://img.shields.io/badge/dynamic/json?url=https://artifact-viewer.fastapicloud.dev/latest/alexreg/typer-cloup/test.yml/coverage-summary/summary.json&amp;query=$.coverage&amp;label=coverage&amp;suffix=%25" alt="Coverage">
+    </a>
     <a href="https://pypi.org/project/typer-cloup" target="_blank">
         <img src="https://img.shields.io/pypi/v/typer-cloup?color=%2334D058&label=pypi%20package" alt="Package version">
     </a>

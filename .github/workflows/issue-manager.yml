@@ -1,19 +1,28 @@
 name: Issue Manager
+
 on:
   schedule:
     - cron: "0 0 * * *"
-  issue_comment:
-    types:
-      - created
-      - edited
+  # The action processes comments as data and does not check out PR code.
+  issue_comment: # zizmor: ignore[dangerous-triggers]
+    types: [created, edited]
   issues:
     types:
       - labeled
+  workflow_dispatch:
+
+permissions: {}
+
 jobs:
   issue-manager:
+    if: github.repository_owner == 'alexreg'
     runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    timeout-minutes: 5
     steps:
-      - uses: tiangolo/issue-manager@0.4.0
+      - uses: tiangolo/issue-manager@0.8.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           config: >

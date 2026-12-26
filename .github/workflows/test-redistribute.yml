@@ -1,0 +1,55 @@
+name: Test Redistribute
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+permissions: {}
+
+jobs:
+  test-redistribute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version-file: ".python-version"
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: latest-known
+      - name: Build source distribution
+        run: uv build --sdist
+      - name: Unpack source distribution
+        run: |
+          mkdir redistributed
+          tar -xzf dist/typer_cloup-*.tar.gz -C redistributed --strip-components=1
+      - name: Install test dependencies
+        working-directory: redistributed
+        # PDM makes the version static in sdists, changing the root lock entry.
+        run: uv sync --no-dev --group tests
+      - name: Test source distribution
+        working-directory: redistributed
+        run: uv run --no-sync bash scripts/test.sh
+      - name: Build wheel from source distribution
+        run: uv build --wheel dist/typer_cloup-*.tar.gz --out-dir redistributed-dist
+
+  # https://github.com/marketplace/actions/alls-green#why
+  test-redistribute-alls-green:  # This job does nothing and is only used for the branch protection
+    if: always()
+    needs:
+      - test-redistribute
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Decide whether the needed jobs succeeded or failed
+        uses: re-actors/alls-green@v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}

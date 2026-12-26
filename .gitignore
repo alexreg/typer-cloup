@@ -14,3 +14,7 @@ env3.7
 htmlcov
 site
 .venv
+coverage/
+.cpython/
+redistributed/
+redistributed-dist/

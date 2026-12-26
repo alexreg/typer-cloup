@@ -1,3 +1,4 @@
 #!/usr/bin/env bash -e
 
-flit publish
+uv build
+uv publish "$@"

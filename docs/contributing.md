@@ -89,3 +89,19 @@ uv run bash scripts/test-cov-html.sh
 ```
 
 This command generates a directory `./htmlcov/`, if you open the file `./htmlcov/index.html` in your browser, you can explore interactively the regions of code that are covered by the tests, and notice if there is any region missing.
+
+## Automation
+
+The workflows follow upstream Typer, adapted to the `typer_cloup` package and
+its Click/Cloup implementation. Documentation is built with Zensical and deployed
+to Cloudflare Pages; coverage reports use Artifact Viewer. PR Submit, PR Push,
+pre-commit.ci lite, and Latest Changes provide PR and release-note automation.
+
+Follow [Automation setup](automation.md) for the complete service installation,
+permissions, secret names, verification, and retirement of old integrations.
+The configuration must be merged into `master` before the OIDC-backed GitHub
+Apps can authorize it.
+
+Tests exercise current and minimum direct dependencies; other jobs use `uv.lock`.
+Run `uv lock` after dependency edits and `gh actions-lock` after action-reference
+changes. Commit the generated lockfiles alongside their configuration changes.
