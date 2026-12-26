@@ -2,8 +2,51 @@
 
 ## Latest Changes
 
+### Features
+
+* ✨ Export `TyperCommand` and `TyperGroup` at package root
+* 🌐 Translate help headings and argument environment labels
+* ✨ Merge commands from unnamed sub-apps
+* ✨ Support `Literal` choices
+* ✨ Support `Annotated` parameter declarations
 * ✨ Add callable support to `show_default`
+
+### Fixes
+
+* 🐛 Preserve containers with explicit `type` converters
+* 🐛 Preserve `Path` subclasses returned by callbacks
+* 🐛 Show enum values in help defaults
+* 🐛 Support optional `UnionType` annotations
+* 🐛 Inherit `options_metavar` for registered commands
+* 🐛 Bracket optional arguments with custom metavars
+* 🐛 Compare empty parameter sentinels by identity
+* 🐛 Preserve case when converting enum values
+* 🐛 Preserve `None` when converting optional tuples
+* 🐛 Preserve `None` when converting optional lists
+* 🐛 Resolve Pylance type errors
+* 🐛 Fix mypy checks for Click 8.5
+* 🐛 Adapt upstream fixes for Click 8.2 and 8.3
+* 🐛 Fix build compatibility with newer Python versions
 * 🐛 Fix type hint for `show_default` parameter of `Option`
+
+### Docs
+
+* 📝 Add API reference documentation
+
+### Internal
+
+* 🔧 Disable `MD013` in markdownlint
+* 👷 Publish packages when GitHub releases are published
+* 🔧 Isolate coverage data during plain pytest runs
+* 🔧 Consolidate linting and formatting with Ruff
+* 👷 Test minimum and current dependency versions
+* 👷 Migrate CI artifact uploads and downloads
+* 👷 Align CI with supported Python versions
+* 🔧 Run test script through `python3`
+* 🐛 Use active Python interpreter for test subprocesses
+* ⬆️ Upgrade to Cloup 4 and remove deprecated stream exports
+* 🎨 Remove redundant `Union` wrappers from type hints
+* 🔧 Update supported Python version classifiers
 * ⬆️ Upgrade analytics. PR [#557](https://github.com/tiangolo/typer/pull/557) by [@tiangolo](https://github.com/tiangolo).
 * 🔧 Update gitignore
 * 🔧 Update pre-commit, Python version, isort version. PR [#542](https://github.com/tiangolo/typer/pull/542) by [@tiangolo](https://github.com/tiangolo).
