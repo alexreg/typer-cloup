@@ -24,7 +24,7 @@ But in some special use cases you might want to use these special types. For exa
 
 This means that even if your file has text written in a non-english language, e.g. a `text.txt` file with:
 
-```
+```text
 la cigüeña trae al niño
 ```
 
@@ -77,7 +77,7 @@ For writing text, you can use `typer.FileTextWrite`:
 
 This would be for writing human text, like:
 
-```
+```text
 some settings
 la cigüeña trae al niño
 ```

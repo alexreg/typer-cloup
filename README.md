@@ -1,3 +1,5 @@
+<!-- markdownlint-disable-file MD041 -->
+
 <p align="center">
     <a href="https://typer-cloup.pages.dev"><img src="https://typer-cloup.pages.dev/img/logo-margin/logo-margin-vector.svg" alt="Typer"></a>
 </p>
@@ -41,7 +43,7 @@ The key features are:
 
 ## FastAPI of CLIs
 
-<a href="https://fastapi.tiangolo.com" target="_blank"><img src="https://fastapi.tiangolo.com/img/logo-margin/logo-teal.png" style="width: 20%;"></a>
+<a href="https://fastapi.tiangolo.com" target="_blank"><img src="https://fastapi.tiangolo.com/img/logo-margin/logo-teal.png" alt="FastAPI" style="width: 20%;"></a>
 
 **Typer** is <a href="https://fastapi.tiangolo.com" class="external-link" target="_blank">FastAPI</a>'s little sibling.
 

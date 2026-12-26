@@ -16,7 +16,7 @@ def main(user_name: Optional[str] = typer.Option(None)):
 
 **Typer** will create a *CLI option*:
 
-```
+```text
 --user-name
 ```
 
@@ -274,7 +274,7 @@ $ python main.py -n Camila
 
 </div>
 
-### *CLI option* short names together
+### Long and short *CLI option* names together
 
 You can create multiple short names and use them together.
 

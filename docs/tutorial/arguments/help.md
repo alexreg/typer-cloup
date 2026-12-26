@@ -168,7 +168,7 @@ name: str
 
 It will be shown as:
 
-```
+```text
 NAME
 ```
 

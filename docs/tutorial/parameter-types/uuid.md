@@ -15,8 +15,6 @@
 
     This wouldn't be true if you just used `int`s as identifiers, as most databases do.
 
-
-
 You can declare a *CLI parameter* as a UUID:
 
 ```Python hl_lines="1  6 7 8"

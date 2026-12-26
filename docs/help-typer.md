@@ -51,7 +51,6 @@ You can <a href="https://github.com/alexreg/typer-cloup" class="external-link" t
 * To fix an existing issue/bug.
 * To add a new feature.
 
-
 ## Sponsor the tools that power Typer
 
 As you have seen in the documentation, Typer is built on top of Click.

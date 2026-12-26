@@ -49,4 +49,5 @@ So if your function is something like:
 ```Python
 def create_user(username: str): ...
 ```
+
 Then the command name will be `create-user`.

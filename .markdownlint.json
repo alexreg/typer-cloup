@@ -1,3 +1,23 @@
 {
+  "MD007": {
+    "indent": 4
+  },
   "MD013": false,
+  "MD024": {
+    "siblings_only": true
+  },
+  "MD033": {
+    "allowed_elements": [
+      "a",
+      "img",
+      "kbd",
+      "abbr",
+      "p",
+      "em",
+      "div",
+      "code",
+      "span",
+      "strong"
+    ]
+  }
 }
