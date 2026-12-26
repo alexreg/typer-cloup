@@ -8,6 +8,7 @@ from pathlib import Path
 from types import ModuleType, UnionType
 from typing import (
     TYPE_CHECKING,
+    Annotated,
     Any,
     Callable,
     Dict,
@@ -27,6 +28,7 @@ from uuid import UUID
 
 import click
 import cloup
+from annotated_doc import Doc
 
 try:
     docstring_parser: Optional[ModuleType] = import_module("docstring_parser")
@@ -60,36 +62,365 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 class Typer:
-    """A CLI application based on type hints."""
+    """
+    `Typer` main class, the main entrypoint to use Typer.
+
+    Read more in the
+    [Typer docs for First Steps](/tutorial/first-steps.md).
+
+    ## Example
+
+    ```python
+    import typer_cloup as typer
+
+    app = typer.Typer()
+    ```
+    """
 
     def __init__(
         self,
         *,
-        name: Optional[str] = Default(None),
-        cls: Optional[Type[TyperGroup]] = Default(None),
-        invoke_without_command: bool = Default(False),
-        no_args_is_help: bool = Default(False),
-        subcommand_metavar: Optional[str] = Default(None),
-        chain: bool = Default(False),
-        result_callback: Optional[Callable[..., Any]] = Default(None),
-        align_sections: Optional[bool] = Default(None),
-        show_subcommand_aliases: Optional[bool] = Default(None),
+        name: Annotated[
+            Optional[str],
+            Doc(
+                """
+                The name of this application. Mostly used to set the name for
+                [subcommands](/tutorial/subcommands/index.md), in which case it can be
+                overridden by `add_sub(name=...)`.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                app = typer.Typer(name="users")
+                ```
+                """
+            ),
+        ] = Default(None),
+        cls: Annotated[
+            Optional[Type[TyperGroup]],
+            Doc(
+                """
+                The class of this app. Mainly used when
+                [using the Click library underneath](/tutorial/using-click.md). Can
+                usually be left at the default value `None`. Otherwise, should be a
+                subtype of `TyperGroup`.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                from typer_cloup.core import TyperGroup
+
+                app = typer.Typer(cls=TyperGroup)
+                ```
+                """
+            ),
+        ] = Default(None),
+        invoke_without_command: Annotated[
+            bool,
+            Doc(
+                """
+                By setting this to `True`, you can make sure a callback is executed even
+                when no subcommand is provided.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                app = typer.Typer(invoke_without_command=True)
+                ```
+                """
+            ),
+        ] = Default(False),
+        no_args_is_help: Annotated[
+            bool,
+            Doc(
+                """
+                If this is set to `True`, running a command without any arguments will
+                automatically show the help page.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                app = typer.Typer(no_args_is_help=True)
+                ```
+                """
+            ),
+        ] = Default(False),
+        subcommand_metavar: Annotated[
+            Optional[str],
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                How to represent the subcommand argument in help.
+                """
+            ),
+        ] = Default(None),
+        chain: Annotated[
+            bool,
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                Allow passing more than one subcommand argument.
+                """
+            ),
+        ] = Default(False),
+        result_callback: Annotated[
+            Optional[Callable[..., Any]],
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                A function to call after the group's and subcommand's callbacks.
+                """
+            ),
+        ] = Default(None),
+        align_sections: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Align definition columns across Cloup command help sections.
+                """
+            ),
+        ] = Default(None),
+        show_subcommand_aliases: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Show command aliases alongside canonical command names in help.
+                """
+            ),
+        ] = Default(None),
         # Command
-        aliases: Optional[Iterable[str]] = Default(None),
-        section: Optional[cloup.Section] = Default(None),
-        constraints: Sequence["BoundConstraintSpec"] = Default(()),
-        context_settings: Optional[Dict[Any, Any]] = Default(None),
-        formatter_settings: Optional[Dict[str, Any]] = Default(None),
-        callback: Optional[Callable[..., Any]] = Default(None),
-        help: Optional[str] = Default(None),
-        epilog: Optional[str] = Default(None),
-        short_help: Optional[str] = Default(None),
-        options_metavar: str = Default("[OPTIONS]"),
-        add_help_option: bool = Default(True),
-        hidden: bool = Default(False),
-        deprecated: bool = Default(False),
-        align_option_groups: Optional[bool] = Default(None),
-        show_constraints: Optional[bool] = Default(None),
+        aliases: Annotated[
+            Optional[Iterable[str]],
+            Doc(
+                """
+                Additional names when this application is registered as a subgroup.
+                """
+            ),
+        ] = Default(None),
+        section: Annotated[
+            Optional[cloup.Section],
+            Doc(
+                """
+                Section metadata for the application. Use command-level `section`
+                settings to place commands in help sections.
+                """
+            ),
+        ] = Default(None),
+        constraints: Annotated[
+            Sequence["BoundConstraintSpec"],
+            Doc(
+                """
+                Cloup bound constraints for the group callback's parameters.
+                """
+            ),
+        ] = Default(()),
+        context_settings: Annotated[
+            Optional[Dict[Any, Any]],
+            Doc(
+                """
+                Pass configurations for the [context](/tutorial/commands/context.md).
+                Available configurations can be found in the docs for Cloup's `Context`
+                [here](https://cloup.readthedocs.io/en/stable/api.html#cloup.Context).
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                app = typer.Typer(
+                    context_settings={"help_option_names": ["-h", "--help"]}
+                )
+                ```
+                """
+            ),
+        ] = Default(None),
+        formatter_settings: Annotated[
+            Optional[Dict[str, Any]],
+            Doc(
+                """
+                Cloup help formatter settings for this application.
+                """
+            ),
+        ] = Default(None),
+        callback: Annotated[
+            Optional[Callable[..., Any]],
+            Doc(
+                """
+                Add a callback to the main Typer app. Can be overridden with
+                `@app.callback()`. See
+                [the tutorial about callbacks](/tutorial/commands/callback.md) for more
+                details.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                def callback():
+                    print("Running a command")
+
+                app = typer.Typer(callback=callback)
+                ```
+                """
+            ),
+        ] = Default(None),
+        help: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Help text for the main Typer app. See
+                [the tutorial about name and help](/tutorial/subcommands/name-and-help.md)
+                for different ways of setting a command's help, and which one takes
+                priority.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                app = typer.Typer(help="Some help.")
+                ```
+                """
+            ),
+        ] = Default(None),
+        epilog: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Text that will be printed right after the help text.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                app = typer.Typer(epilog="May the force be with you")
+                ```
+                """
+            ),
+        ] = Default(None),
+        short_help: Annotated[
+            Optional[str],
+            Doc(
+                """
+                A shortened version of the help text that can be used e.g. in the help
+                table listing subcommands. When not defined, the normal `help` text will
+                be used instead.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                app = typer.Typer(
+                    help="A lot of explanation about user management",
+                    short_help="user management",
+                )
+                ```
+                """
+            ),
+        ] = Default(None),
+        options_metavar: Annotated[
+            str,
+            Doc(
+                """
+                In the example usage string of the help text for a command, the default
+                placeholder for various arguments is `[OPTIONS]`. Set `options_metavar`
+                to change this into a different string.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                app = typer.Typer(options_metavar="[OPTS]")
+                ```
+                """
+            ),
+        ] = Default("[OPTIONS]"),
+        add_help_option: Annotated[
+            bool,
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                By default each command registers a `--help` option. This can be
+                disabled by this parameter.
+                """
+            ),
+        ] = Default(True),
+        hidden: Annotated[
+            bool,
+            Doc(
+                """
+                Hide this command from help outputs. `False` by default.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                app = typer.Typer(hidden=True)
+                ```
+                """
+            ),
+        ] = Default(False),
+        deprecated: Annotated[
+            bool,
+            Doc(
+                """
+                Mark this command as being deprecated in the help text. `False` by
+                default.
+
+                **Example**
+
+                ```python
+                import typer_cloup as typer
+
+                app = typer.Typer(deprecated=True)
+                ```
+                """
+            ),
+        ] = Default(False),
+        align_option_groups: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Align definition columns across Cloup option groups.
+                """
+            ),
+        ] = Default(None),
+        show_constraints: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Display Cloup constraint descriptions in help.
+                """
+            ),
+        ] = Default(None),
     ):
         self.info = TyperInfo(
             self,
@@ -124,30 +455,233 @@ class Typer:
 
     def callback(
         self,
-        name: Optional[str] = Default(None),
+        name: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Application or command-group name. Sub-app registration can override it;
+                a callback can supply an inferred name.
+                """
+            ),
+        ] = Default(None),
         *,
-        cls: Optional[Type[TyperGroup]] = Default(None),
-        invoke_without_command: bool = Default(False),
-        subcommand_metavar: Optional[str] = Default(None),
-        chain: bool = Default(False),
-        result_callback: Optional[Callable[..., Any]] = Default(None),
+        cls: Annotated[
+            Optional[Type[TyperGroup]],
+            Doc(
+                """
+                The class of this app. Mainly used when
+                [using the Click library underneath](/tutorial/using-click.md). Can
+                usually be left at the default value `None`. Otherwise, should be a
+                subtype of `TyperGroup`.
+                """
+            ),
+        ] = Default(None),
+        invoke_without_command: Annotated[
+            bool,
+            Doc(
+                """
+                By setting this to `True`, you can make sure a callback is executed even
+                when no subcommand is provided.
+                """
+            ),
+        ] = Default(False),
+        subcommand_metavar: Annotated[
+            Optional[str],
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                How to represent the subcommand argument in help.
+                """
+            ),
+        ] = Default(None),
+        chain: Annotated[
+            bool,
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                Allow passing more than one subcommand argument.
+                """
+            ),
+        ] = Default(False),
+        result_callback: Annotated[
+            Optional[Callable[..., Any]],
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                A function to call after the group's and subcommand's callbacks.
+                """
+            ),
+        ] = Default(None),
         # Command
-        aliases: Optional[Iterable[str]] = Default(None),
-        constraints: Sequence["BoundConstraintSpec"] = Default(()),
-        context_settings: Optional[Dict[Any, Any]] = Default(None),
-        formatter_settings: Optional[Dict[str, Any]] = Default(None),
-        help: Optional[str] = Default(None),
-        epilog: Optional[str] = Default(None),
-        short_help: Optional[str] = Default(None),
-        options_metavar: str = Default("[OPTIONS]"),
-        add_help_option: bool = Default(True),
-        no_args_is_help: bool = Default(False),
-        hidden: bool = Default(False),
-        deprecated: bool = Default(False),
-        align_option_groups: Optional[bool] = Default(None),
-        show_constraints: Optional[bool] = Default(None),
+        aliases: Annotated[
+            Optional[Iterable[str]],
+            Doc(
+                """
+                Additional names when this application is registered as a subgroup.
+                """
+            ),
+        ] = Default(None),
+        constraints: Annotated[
+            Sequence["BoundConstraintSpec"],
+            Doc(
+                """
+                Cloup bound constraints for the group callback's parameters.
+                """
+            ),
+        ] = Default(()),
+        context_settings: Annotated[
+            Optional[Dict[Any, Any]],
+            Doc(
+                """
+                Pass configurations for the [context](/tutorial/commands/context.md).
+                Available configurations can be found in the docs for Cloup's `Context`
+                [here](https://cloup.readthedocs.io/en/stable/api.html#cloup.Context).
+                """
+            ),
+        ] = Default(None),
+        formatter_settings: Annotated[
+            Optional[Dict[str, Any]],
+            Doc(
+                """
+                Cloup help formatter settings for this application.
+                """
+            ),
+        ] = Default(None),
+        help: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Help text for the command. See
+                [the tutorial about name and help](/tutorial/subcommands/name-and-help.md)
+                for different ways of setting a command's help, and which one takes
+                priority.
+                """
+            ),
+        ] = Default(None),
+        epilog: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Text that will be printed right after the help text.
+                """
+            ),
+        ] = Default(None),
+        short_help: Annotated[
+            Optional[str],
+            Doc(
+                """
+                A shortened version of the help text that can be used e.g. in the help
+                table listing subcommands. When not defined, the normal `help` text will
+                be used instead.
+                """
+            ),
+        ] = Default(None),
+        options_metavar: Annotated[
+            str,
+            Doc(
+                """
+                In the example usage string of the help text for a command, the default
+                placeholder for various arguments is `[OPTIONS]`. Set `options_metavar`
+                to change this into a different string. When `None`, the default value
+                will be used.
+                """
+            ),
+        ] = Default("[OPTIONS]"),
+        add_help_option: Annotated[
+            bool,
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                By default each command registers a `--help` option. This can be
+                disabled by this parameter.
+                """
+            ),
+        ] = Default(True),
+        no_args_is_help: Annotated[
+            bool,
+            Doc(
+                """
+                If this is set to `True`, running a command without any arguments will
+                automatically show the help page.
+                """
+            ),
+        ] = Default(False),
+        hidden: Annotated[
+            bool,
+            Doc(
+                """
+                Hide this command from help outputs. `False` by default.
+                """
+            ),
+        ] = Default(False),
+        deprecated: Annotated[
+            bool,
+            Doc(
+                """
+                Mark this command as deprecated in the help text. `False` by default.
+                """
+            ),
+        ] = Default(False),
+        align_option_groups: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Align definition columns across Cloup option groups.
+                """
+            ),
+        ] = Default(None),
+        show_constraints: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Display Cloup constraint descriptions in help.
+                """
+            ),
+        ] = Default(None),
     ) -> Callable[[CommandFunctionType], CommandFunctionType]:
-        """Callback function decorator."""
+        """
+        Using the decorator `@app.callback`, you can declare the CLI parameters for the
+        main CLI application.
+
+        Read more in the
+        [Typer docs for Callbacks](/tutorial/commands/callback.md).
+
+        ## Example
+
+        ```python
+        import typer_cloup as typer
+
+        app = typer.Typer()
+        state = {"verbose": False}
+
+        @app.callback()
+        def main(verbose: bool = False):
+            if verbose:
+                print("Will write verbose output")
+                state["verbose"] = True
+
+        @app.command()
+        def delete(username: str):
+            # define subcommand
+            ...
+        ```
+        """
 
         def decorator(f: CommandFunctionType) -> CommandFunctionType:
             info = TyperInfo(
@@ -182,26 +716,187 @@ class Typer:
 
     def command(
         self,
-        name: Optional[str] = None,
+        name: Annotated[
+            Optional[str],
+            Doc(
+                """
+                The name of this command.
+                """
+            ),
+        ] = None,
         *,
-        cls: Optional[Type[TyperCommand]] = None,
-        aliases: Optional[Iterable[str]] = None,
-        section: Optional[cloup.Section] = None,
-        constraints: Sequence["BoundConstraintSpec"] = (),
-        context_settings: Optional[Dict[Any, Any]] = None,
-        formatter_settings: Optional[Dict[str, Any]] = None,
-        help: Optional[str] = None,
-        epilog: Optional[str] = None,
-        short_help: Optional[str] = None,
-        options_metavar: Optional[str] = None,
-        add_help_option: bool = True,
-        no_args_is_help: bool = False,
-        hidden: bool = False,
-        deprecated: bool = False,
-        align_option_groups: Optional[bool] = None,
-        show_constraints: Optional[bool] = None,
+        cls: Annotated[
+            Optional[Type[TyperCommand]],
+            Doc(
+                """
+                The class of this command. Mainly used when
+                [using the Click library underneath](/tutorial/using-click.md). Can
+                usually be left at the default value `None`. Otherwise, should be a
+                subtype of `TyperCommand`.
+                """
+            ),
+        ] = None,
+        aliases: Annotated[
+            Optional[Iterable[str]],
+            Doc(
+                """
+                Alternative command names recognized by the parent group.
+                """
+            ),
+        ] = None,
+        section: Annotated[
+            Optional[cloup.Section],
+            Doc(
+                """
+                Cloup help section containing this command.
+                """
+            ),
+        ] = None,
+        constraints: Annotated[
+            Sequence["BoundConstraintSpec"],
+            Doc(
+                """
+                Cloup bound constraints for this command's parameters.
+                """
+            ),
+        ] = (),
+        context_settings: Annotated[
+            Optional[Dict[Any, Any]],
+            Doc(
+                """
+                Pass configurations for the [context](/tutorial/commands/context.md).
+                Available configurations can be found in the docs for Cloup's `Context`
+                [here](https://cloup.readthedocs.io/en/stable/api.html#cloup.Context).
+                """
+            ),
+        ] = None,
+        formatter_settings: Annotated[
+            Optional[Dict[str, Any]],
+            Doc(
+                """
+                Cloup help formatter settings for this application.
+                """
+            ),
+        ] = None,
+        help: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Help text for the command. See
+                [the tutorial about name and help](/tutorial/subcommands/name-and-help.md)
+                for different ways of setting a command's help, and which one takes
+                priority.
+                """
+            ),
+        ] = None,
+        epilog: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Text that will be printed right after the help text.
+                """
+            ),
+        ] = None,
+        short_help: Annotated[
+            Optional[str],
+            Doc(
+                """
+                A shortened version of the help text that can be used e.g. in the help
+                table listing subcommands. When not defined, the normal `help` text will
+                be used instead.
+                """
+            ),
+        ] = None,
+        options_metavar: Annotated[
+            Optional[str],
+            Doc(
+                """
+                In the example usage string of the help text for a command, the default
+                placeholder for various arguments is `[OPTIONS]`. Set `options_metavar`
+                to change this into a different string. When `None`, the application's
+                setting will be used.
+                """
+            ),
+        ] = None,
+        add_help_option: Annotated[
+            bool,
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                By default each command registers a `--help` option. This can be
+                disabled by this parameter.
+                """
+            ),
+        ] = True,
+        no_args_is_help: Annotated[
+            bool,
+            Doc(
+                """
+                If this is set to `True`, running a command without any arguments will
+                automatically show the help page.
+                """
+            ),
+        ] = False,
+        hidden: Annotated[
+            bool,
+            Doc(
+                """
+                Hide this command from help outputs. `False` by default.
+                """
+            ),
+        ] = False,
+        deprecated: Annotated[
+            bool,
+            Doc(
+                """
+                Mark this command as deprecated in the help outputs. `False` by default.
+                """
+            ),
+        ] = False,
+        align_option_groups: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Align definition columns across Cloup option groups.
+                """
+            ),
+        ] = None,
+        show_constraints: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Display Cloup constraint descriptions in help.
+                """
+            ),
+        ] = None,
     ) -> Callable[[CommandFunctionType], CommandFunctionType]:
-        """Command function decorator"""
+        """
+        Using the decorator `@app.command`, you can define a subcommand of the
+        previously defined Typer app.
+
+        Read more in the
+        [Typer docs for Commands](/tutorial/commands/index.md).
+
+        ## Example
+
+        ```python
+        import typer_cloup as typer
+
+        app = typer.Typer()
+
+        @app.command()
+        def create():
+            print("Creating user: Hiro Hamada")
+
+        @app.command()
+        def delete():
+            print("Deleting user: Hiro Hamada")
+        ```
+        """
         if cls is None:
             cls = TyperCommand
 
@@ -238,33 +933,262 @@ class Typer:
 
     def add_sub(
         self,
-        typer_instance: "Typer",
+        typer_instance: Annotated[
+            "Typer",
+            Doc(
+                """
+                Application to include as a subgroup or merge into this application's
+                commands.
+                """
+            ),
+        ],
         *,
-        name: Optional[str] = Default(None),
-        cls: Optional[Type[TyperGroup]] = Default(None),
-        invoke_without_command: bool = Default(False),
-        subcommand_metavar: Optional[str] = Default(None),
-        chain: bool = Default(False),
-        result_callback: Optional[Callable[..., Any]] = Default(None),
+        name: Annotated[
+            Optional[str],
+            Doc(
+                """
+                The name of this subcommand. See
+                [the tutorial about name and help](/tutorial/subcommands/name-and-help.md)
+                for different ways of setting a command's name, and which one takes
+                priority.
+                """
+            ),
+        ] = Default(None),
+        cls: Annotated[
+            Optional[Type[TyperGroup]],
+            Doc(
+                """
+                The class of this subcommand. Mainly used when
+                [using the Click library underneath](/tutorial/using-click.md). Can
+                usually be left at the default value `None`. Otherwise, should be a
+                subtype of `TyperGroup`.
+                """
+            ),
+        ] = Default(None),
+        invoke_without_command: Annotated[
+            bool,
+            Doc(
+                """
+                By setting this to `True`, you can make sure a callback is executed even
+                when no subcommand is provided.
+                """
+            ),
+        ] = Default(False),
+        subcommand_metavar: Annotated[
+            Optional[str],
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                How to represent the subcommand argument in help.
+                """
+            ),
+        ] = Default(None),
+        chain: Annotated[
+            bool,
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                Allow passing more than one subcommand argument.
+                """
+            ),
+        ] = Default(False),
+        result_callback: Annotated[
+            Optional[Callable[..., Any]],
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                A function to call after the group's and subcommand's callbacks.
+                """
+            ),
+        ] = Default(None),
         # Command
-        aliases: Optional[Iterable[str]] = Default(None),
-        section: Optional[cloup.Section] = Default(None),
-        constraints: Sequence["BoundConstraintSpec"] = Default(()),
-        context_settings: Optional[Dict[Any, Any]] = Default(None),
-        formatter_settings: Optional[Dict[str, Any]] = Default(None),
-        callback: Optional[Callable[..., Any]] = Default(None),
-        help: Optional[str] = Default(None),
-        epilog: Optional[str] = Default(None),
-        short_help: Optional[str] = Default(None),
-        options_metavar: str = Default("[OPTIONS]"),
-        add_help_option: bool = Default(True),
-        no_args_is_help: bool = Default(False),
-        hidden: bool = Default(False),
-        deprecated: bool = Default(False),
-        align_option_groups: Optional[bool] = Default(None),
-        show_constraints: Optional[bool] = Default(None),
+        aliases: Annotated[
+            Optional[Iterable[str]],
+            Doc(
+                """
+                Additional names when this application is registered as a subgroup.
+                """
+            ),
+        ] = Default(None),
+        section: Annotated[
+            Optional[cloup.Section],
+            Doc(
+                """
+                Section metadata for the application. Use command-level `section`
+                settings to place commands in help sections.
+                """
+            ),
+        ] = Default(None),
+        constraints: Annotated[
+            Sequence["BoundConstraintSpec"],
+            Doc(
+                """
+                Cloup bound constraints for the group callback's parameters.
+                """
+            ),
+        ] = Default(()),
+        context_settings: Annotated[
+            Optional[Dict[Any, Any]],
+            Doc(
+                """
+                Pass configurations for the [context](/tutorial/commands/context.md).
+                Available configurations can be found in the docs for Cloup's `Context`
+                [here](https://cloup.readthedocs.io/en/stable/api.html#cloup.Context).
+                """
+            ),
+        ] = Default(None),
+        formatter_settings: Annotated[
+            Optional[Dict[str, Any]],
+            Doc(
+                """
+                Cloup help formatter settings for this application.
+                """
+            ),
+        ] = Default(None),
+        callback: Annotated[
+            Optional[Callable[..., Any]],
+            Doc(
+                """
+                Add a callback to this app. See
+                [the tutorial about callbacks](/tutorial/commands/callback.md) for more
+                details.
+                """
+            ),
+        ] = Default(None),
+        help: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Help text for the subcommand. See
+                [the tutorial about name and help](/tutorial/subcommands/name-and-help.md)
+                for different ways of setting a command's help, and which one takes
+                priority.
+                """
+            ),
+        ] = Default(None),
+        epilog: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Text that will be printed right after the help text.
+                """
+            ),
+        ] = Default(None),
+        short_help: Annotated[
+            Optional[str],
+            Doc(
+                """
+                A shortened version of the help text that can be used e.g. in the help
+                table listing subcommands. When not defined, the normal `help` text will
+                be used instead.
+                """
+            ),
+        ] = Default(None),
+        options_metavar: Annotated[
+            str,
+            Doc(
+                """
+                In the example usage string of the help text for a command, the default
+                placeholder for various arguments is `[OPTIONS]`. Set `options_metavar`
+                to change this into a different string. When `None`, the default value
+                will be used.
+                """
+            ),
+        ] = Default("[OPTIONS]"),
+        add_help_option: Annotated[
+            bool,
+            Doc(
+                """
+                **Note**: you probably shouldn't use this parameter, it is inherited
+                from Click and supported for compatibility.
+
+                ---
+
+                By default each command registers a `--help` option. This can be
+                disabled by this parameter.
+                """
+            ),
+        ] = Default(True),
+        no_args_is_help: Annotated[
+            bool,
+            Doc(
+                """
+                If this is set to `True`, running a command without any arguments will
+                automatically show the help page.
+                """
+            ),
+        ] = Default(False),
+        hidden: Annotated[
+            bool,
+            Doc(
+                """
+                Hide this command from help outputs. `False` by default.
+                """
+            ),
+        ] = Default(False),
+        deprecated: Annotated[
+            bool,
+            Doc(
+                """
+                Mark this command as deprecated in the help outputs. `False` by default.
+                """
+            ),
+        ] = Default(False),
+        align_option_groups: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Align definition columns across Cloup option groups.
+                """
+            ),
+        ] = Default(None),
+        show_constraints: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Display Cloup constraint descriptions in help.
+                """
+            ),
+        ] = Default(None),
     ) -> None:
-        """Add the given sub-application to this application."""
+        """
+        Add subcommands to the main app using `app.add_sub()`. Subcommands may be
+        defined in separate modules, ensuring clean separation of code by functionality.
+
+        Read more in the
+        [Typer docs for subcommands](/tutorial/subcommands/add-typer.md).
+
+        ## Example
+
+        ```python
+        import typer_cloup as typer
+
+        from .add import app as add_app
+        from .delete import app as delete_app
+
+        app = typer.Typer()
+
+        app.add_sub(add_app)
+        app.add_sub(delete_app)
+        ```
+
+        A child with no resolved name contributes commands directly to the parent.
+        Use `name=""` to force merging; a child callback is then ignored with a
+        warning. Included commands replace existing commands with the same name.
+        Named groups inside a merged application remain subgroups.
+        """
         self.registered_groups.append(
             TyperInfo(
                 typer_instance,
@@ -295,14 +1219,38 @@ class Typer:
 
     def invoke(
         self,
-        callback: Callable[..., Any],
-        *args: Any,
-        **kwargs: Any,
+        callback: Annotated[
+            Callable[..., Any],
+            Doc(
+                """
+                Registered command function to invoke.
+                """
+            ),
+        ],
+        *args: Annotated[
+            Any,
+            Doc(
+                """
+                Positional arguments forwarded to Click.
+                """
+            ),
+        ],
+        **kwargs: Annotated[
+            Any,
+            Doc(
+                """
+                Keyword arguments forwarded to Click.
+                """
+            ),
+        ],
     ) -> Any:
-        """
-        Invoke a callable that is a registered command or subcommand of the given `Typer` instance.
+        """Invoke a registered command from an active Click context.
 
-        Other arguments are passed on to `click.Context.invoke`.
+        Returns:
+            The command callback's return value.
+
+        Raises:
+            TypeError: The callback is not registered as a command.
         """
         info = getattr(callback, "_command_info", None)
         if not info:
@@ -315,14 +1263,40 @@ class Typer:
 
     def forward(
         self,
-        callback: Callable[..., Any],
-        *args: Any,
-        **kwargs: Any,
+        callback: Annotated[
+            Callable[..., Any],
+            Doc(
+                """
+                Registered command function to invoke.
+                """
+            ),
+        ],
+        *args: Annotated[
+            Any,
+            Doc(
+                """
+                Positional arguments forwarded to Click.
+                """
+            ),
+        ],
+        **kwargs: Annotated[
+            Any,
+            Doc(
+                """
+                Keyword arguments forwarded to Click.
+                """
+            ),
+        ],
     ) -> Any:
-        """
-        Forward a callable that is a registered command or subcommand of the given `Typer` instance.
+        """Invoke a registered command using values from the active context.
 
-        Other arguments are passed on to `click.Context.forward`.
+        Explicit keyword arguments take precedence over forwarded context values.
+
+        Returns:
+            The command callback's return value.
+
+        Raises:
+            TypeError: The callback is not registered as a command.
         """
         info = getattr(callback, "_command_info", None)
         if not info:
@@ -333,7 +1307,34 @@ class Typer:
         ctx = click.get_current_context()
         return ctx.forward(command, *args, **kwargs)
 
-    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+    def __call__(
+        self,
+        *args: Annotated[
+            Any,
+            Doc(
+                """
+                Positional arguments forwarded to the generated Click command.
+                """
+            ),
+        ],
+        **kwargs: Annotated[
+            Any,
+            Doc(
+                """
+                Keyword arguments forwarded to the generated Click command, such as
+                `args`, `prog_name`, and `standalone_mode`.
+                """
+            ),
+        ],
+    ) -> Any:
+        """Build and execute this application through Click.
+
+        By default, this exits the process. Set `standalone_mode=False` to
+        return the command callback's result and let exceptions propagate.
+
+        Returns:
+            The command callback's result when `standalone_mode=False`.
+        """
         return get_command(self)(*args, **kwargs)
 
     def _info_val_str(self, name: str) -> str:
@@ -1197,7 +2198,85 @@ def get_param_completion(
     return wrapper
 
 
-def run(function: Callable[..., Any]) -> None:
+def run(
+    function: Annotated[
+        Callable[..., Any],
+        Doc(
+            """
+            The function that should power this CLI application.
+            """
+        ),
+    ],
+) -> None:
+    """
+    This function converts a given function to a CLI application with `Typer()` and
+    executes it.
+
+    ## Example
+
+    ```python
+    import typer_cloup as typer
+
+    def main(name: str):
+        print(f"Hello {name}")
+
+    if __name__ == "__main__":
+        typer.run(main)
+    ```
+    """
     app = Typer()
     app.command()(function)
     app()
+
+
+def launch(
+    url: Annotated[
+        str,
+        Doc(
+            """
+            URL or filename of the thing to launch.
+            """
+        ),
+    ],
+    wait: Annotated[
+        bool,
+        Doc(
+            """
+            Wait for the program to exit before returning. This only works if the
+            launched program blocks. In particular, `xdg-open` on Linux does not block.
+            """
+        ),
+    ] = False,
+    locate: Annotated[
+        bool,
+        Doc(
+            """
+            If this is set to `True`, then instead of launching the application
+            associated with the URL, it will attempt to launch a file manager with the
+            file located. This might have weird effects if the URL does not point to the
+            filesystem.
+            """
+        ),
+    ] = False,
+) -> int:
+    """
+    This function launches the given URL (or filename) in the default
+    viewer application for this file type.  If this is an executable, it
+    might launch the executable in a new session.  The return value is
+    the exit code of the launched application.  Usually, `0` indicates
+    success.
+
+    ## Examples
+    ```python
+    import typer_cloup as typer
+
+    typer.launch("https://typer-cloup.netlify.app/")
+    ```
+
+    ```python
+    import typer_cloup as typer
+
+    typer.launch("/my/downloaded/file", locate=True)
+    ```
+    """
+    return click.launch(url, wait=wait, locate=locate)

@@ -50,7 +50,7 @@ The `cli` variable is converted by Click from a function to a `Group` object. An
 !!! tip
     The original `cli` function would be the equivalent of a [Typer Callback](./commands/callback.md){.internal-link target=_blank}.
 
-Then the `cli` variable, that now is a `Group` object, is used to add sub-commands.
+Then the `cli` variable, that now is a `Group` object, is used to add subcommands.
 
 ### How **Typer** works
 
@@ -83,7 +83,9 @@ For example, you could have a **Typer** app, generate a Click `Group` from it, a
 {!../docs_src/using_click/tutorial003.py!}
 ```
 
-Notice that we add a callback that does nothing (only document the CLI program), to make sure **Typer** creates a Click `Group`. That way we can add sub-commands to that Click `Group`.
+Notice that we add a callback that does nothing (only document the CLI program), to make
+sure **Typer** creates a Click `Group`. That way we can add subcommands to that Click
+`Group`.
 
 Then we generate a Click object from our `typer.Typer` app (`typer_click_object`), and then we can include another Click object (`hello`) in this Click `Group`.
 

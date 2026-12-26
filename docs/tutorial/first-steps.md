@@ -443,7 +443,8 @@ We will use ***CLI parameter*** to refer to both, *CLI arguments* and *CLI optio
 
 ## **Typer CLI**
 
-Now that you know the basics of **Typer**, you might want to install and use [Typer CLI](../typer-cli.md){.internal-link target=_blank}.
+Now that you know the basics of **Typer**, you might want to install and use
+[Typer CLI](/typer-cli.md){.internal-link target=_blank}.
 
 **Typer CLI** is a tool to run your **Typer** scripts giving you ✨ auto completion ✨ in your terminal.
 
@@ -476,6 +477,8 @@ Hello World
 So you can use it to have auto completion for your own scripts as you continue with the tutorial.
 
 !!! tip
-    Your CLI application built with **Typer** won't need [Typer CLI](../typer-cli.md){.internal-link target=_blank} to have auto completion once you create a Python package.
+    Your CLI application built with **Typer** won't need
+    [Typer CLI](/typer-cli.md){.internal-link target=_blank} to have auto completion
+    once you create a Python package.
 
     But for short scripts and for learning, before creating a Python package, it might be useful.

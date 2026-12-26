@@ -21,7 +21,12 @@ class TyperChoice(click.Choice[ChoiceValue]):
 class ShellQuotedList(
     click.ParamType[Optional[List[str]], Union[str, List[str], None]]
 ):
-    """Converts a shell-quoted string into a list of strings."""
+    """A Click parameter type that splits strings using `shlex.split()`.
+
+    Quoted substrings stay together as individual items. Existing lists and
+    `None` pass through unchanged. This parses shell-style quoting without
+    executing a shell command.
+    """
 
     name = "shell-quoted-list"
 

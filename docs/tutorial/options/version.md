@@ -78,7 +78,9 @@ Aborted!
     `typer.BadParameter` prints the error to "standard error", not to "standard output", and because the completion system only reads from "standard output", it won't break completion.
 
 !!! info
-    If you need a refresher about what is "standard output" and "standard error" check the section in [Printing and Colors: "Standard Output" and "Standard Error"](../printing.md#standard-output-and-standard-error){.internal-link target=_blank}.
+    If you need a refresher about what is "standard output" and "standard error" check
+    the section in
+    [Printing and Colors: "Standard Output" and "Standard Error"](/tutorial/printing.md#standard-output-and-standard-error){.internal-link target=_blank}.
 
 ### Fix with `is_eager`
 

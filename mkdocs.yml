@@ -17,6 +17,36 @@ repo_name: alexreg/typer-cloup
 repo_url: https://github.com/alexreg/typer-cloup
 edit_uri: ""
 
+validation:
+  links:
+    absolute_links: relative_to_docs
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: ["."]
+          options:
+            extensions:
+              - griffe_typingdoc
+            docstring_style: google
+            docstring_section_style: spacy
+            heading_level: 2
+            inherited_members: false
+            members_order: source
+            merge_init_into_class: true
+            separate_signature: true
+            unwrap_annotated: true
+            show_if_no_docstring: true
+            show_root_heading: true
+            show_root_full_path: false
+            show_signature_annotations: true
+            show_source: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            signature_crossrefs: true
+
 nav:
   - Typer: index.md
   - Features: features.md
@@ -61,13 +91,13 @@ nav:
           - Enum - Choices: tutorial/parameter-types/enum.md
           - Path: tutorial/parameter-types/path.md
           - File: tutorial/parameter-types/file.md
-      - SubCommands - Command Groups:
-          - SubCommands - Command Groups - Intro: tutorial/subcommands/index.md
+      - Subcommands - Command Groups:
+          - Subcommands - Command Groups - Intro: tutorial/subcommands/index.md
           - Add Typer: tutorial/subcommands/add-typer.md
-          - SubCommands in a Single File: tutorial/subcommands/single-file.md
-          - Nested SubCommands: tutorial/subcommands/nested-subcommands.md
+          - Subcommands in a Single File: tutorial/subcommands/single-file.md
+          - Nested Subcommands: tutorial/subcommands/nested-subcommands.md
           - Sub-Typer Callback Override: tutorial/subcommands/callback-override.md
-          - SubCommand Name and Help: tutorial/subcommands/name-and-help.md
+          - Subcommand Name and Help: tutorial/subcommands/name-and-help.md
       - Multiple Values:
           - Multiple Values Intro: tutorial/multiple-values/index.md
           - Multiple CLI Options: tutorial/multiple-values/multiple-options.md
@@ -80,6 +110,15 @@ nav:
       - Testing: tutorial/testing.md
       - Using Click: tutorial/using-click.md
       - Building a Package: tutorial/package.md
+  - Reference (Code API):
+      - Overview: reference/index.md
+      - Applications: reference/typer.md
+      - Parameters: reference/parameters.md
+      - Groups and Constraints: reference/groups.md
+      - Running and Launching: reference/run_launch.md
+      - File Objects: reference/file_objects.md
+      - Context and Callbacks: reference/context.md
+      - Testing: reference/testing.md
   - Typer CLI - completion for small scripts: typer-cli.md
   - Alternatives, Inspiration and Comparisons: alternatives.md
   - Help Typer - Get Help: help-typer.md

@@ -2,6 +2,7 @@ import inspect
 import io
 from typing import (
     TYPE_CHECKING,
+    Annotated,
     Any,
     Callable,
     Dict,
@@ -16,6 +17,7 @@ from typing import (
 
 import click
 import cloup
+from annotated_doc import Doc
 
 if TYPE_CHECKING:  # pragma: no cover
     import click.shell_completion
@@ -33,32 +35,200 @@ Required = ...
 
 
 class Context(cloup.Context):
+    """
+    The [`Context`](https://cloup.readthedocs.io/en/stable/api.html#cloup.Context) has
+    some additional data about the current execution of your program. When declaring it
+    in a [callback](/tutorial/options/callback-and-context.md) function, you can access
+    this additional information.
+
+    Typer-Cloup uses Cloup contexts, including its formatting and constraint settings.
+    """
+
     def __init__(
         self,
         # click.Context
-        command: "click.Command",
-        parent: Optional["click.Context"] = None,
-        info_name: Optional[str] = None,
-        obj: Optional[Any] = None,
-        auto_envvar_prefix: Optional[str] = None,
-        default_map: Optional[Dict[str, Any]] = None,
-        terminal_width: Optional[int] = None,
-        max_content_width: Optional[int] = None,
-        resilient_parsing: bool = False,
-        allow_extra_args: Optional[bool] = None,
-        allow_interspersed_args: Optional[bool] = None,
-        ignore_unknown_options: Optional[bool] = None,
-        help_option_names: Optional[List[str]] = None,
-        token_normalize_func: Optional[Callable[[str], str]] = None,
-        color: Optional[bool] = None,
-        show_default: Optional[bool] = None,
+        command: Annotated[
+            "click.Command",
+            Doc(
+                """
+                Click or Cloup command associated with this invocation.
+                """
+            ),
+        ],
+        parent: Annotated[
+            Optional["click.Context"],
+            Doc(
+                """
+                Parent invocation context, if this is a subcommand.
+                """
+            ),
+        ] = None,
+        info_name: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Command name used for this invocation, including an alias when
+                applicable.
+                """
+            ),
+        ] = None,
+        obj: Annotated[
+            Optional[Any],
+            Doc(
+                """
+                Application-defined object available through the context.
+                """
+            ),
+        ] = None,
+        auto_envvar_prefix: Annotated[
+            Optional[str],
+            Doc(
+                """
+                Prefix for inferred environment variables. `None` extends the parent's
+                prefix when one is configured.
+                """
+            ),
+        ] = None,
+        default_map: Annotated[
+            Optional[Dict[str, Any]],
+            Doc(
+                """
+                Mapping of parameter defaults, which may contain nested mappings for
+                subcommands.
+                """
+            ),
+        ] = None,
+        terminal_width: Annotated[
+            Optional[int],
+            Doc(
+                """
+                Terminal width used for help formatting.
+                """
+            ),
+        ] = None,
+        max_content_width: Annotated[
+            Optional[int],
+            Doc(
+                """
+                Maximum width of wrapped help content.
+                """
+            ),
+        ] = None,
+        resilient_parsing: Annotated[
+            bool,
+            Doc(
+                """
+                Parse without normal error handling, prompting, or eager exits, as
+                needed during completion.
+                """
+            ),
+        ] = False,
+        allow_extra_args: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Permit unconsumed arguments after parsing.
+                """
+            ),
+        ] = None,
+        allow_interspersed_args: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Permit options between positional arguments.
+                """
+            ),
+        ] = None,
+        ignore_unknown_options: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Leave unknown options in the unconsumed arguments.
+                """
+            ),
+        ] = None,
+        help_option_names: Annotated[
+            Optional[List[str]],
+            Doc(
+                """
+                Names that trigger automatic help.
+                """
+            ),
+        ] = None,
+        token_normalize_func: Annotated[
+            Optional[Callable[[str], str]],
+            Doc(
+                """
+                Callable used to normalize command names, option names, and choices.
+                """
+            ),
+        ] = None,
+        color: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Force or disable colored output; `None` uses automatic detection.
+                """
+            ),
+        ] = None,
+        show_default: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Default policy for displaying parameter defaults in help.
+                """
+            ),
+        ] = None,
         # cloup.Context
-        align_option_groups: Optional[bool] = None,
-        align_sections: Optional[bool] = None,
-        show_subcommand_aliases: Optional[bool] = None,
-        show_constraints: Optional[bool] = None,
-        check_constraints_consistency: Optional[bool] = None,
-        formatter_settings: Dict[str, Any] = {},
+        align_option_groups: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Align columns across Cloup option groups.
+                """
+            ),
+        ] = None,
+        align_sections: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Align columns across Cloup command sections.
+                """
+            ),
+        ] = None,
+        show_subcommand_aliases: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Display command aliases in help.
+                """
+            ),
+        ] = None,
+        show_constraints: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Display Cloup constraint descriptions in help.
+                """
+            ),
+        ] = None,
+        check_constraints_consistency: Annotated[
+            Optional[bool],
+            Doc(
+                """
+                Check whether declared constraints can be satisfied before validating
+                parameter values.
+                """
+            ),
+        ] = None,
+        formatter_settings: Annotated[
+            Dict[str, Any],
+            Doc(
+                """
+                Additional settings for the Cloup help formatter.
+                """
+            ),
+        ] = {},
     ):
         if auto_envvar_prefix is None:
             if (
@@ -99,22 +269,133 @@ class Context(cloup.Context):
 
 
 class FileText(io.TextIOWrapper):
+    """
+    Gives you a file-like object for reading text, and you will get a `str` data from
+    it. The default mode of this class is `mode="r"`.
+
+    **Example**
+
+    ```python
+    from typing import Annotated
+
+    import typer_cloup as typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def main(config: Annotated[typer.FileText, typer.Option()]):
+        for line in config:
+            print(f"Config line: {line}")
+
+    if __name__ == "__main__":
+        app()
+    ```
+    """
+
     pass
 
 
 class FileTextWrite(FileText):
+    """
+    You can use this class for writing text. Alternatively, you can use `FileText` with
+    `mode="w"`. The default mode of this class is `mode="w"`.
+
+    **Example**
+
+    ```python
+    from typing import Annotated
+
+    import typer_cloup as typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def main(config: Annotated[typer.FileTextWrite, typer.Option()]):
+        config.write("Some config written by the app")
+        print("Config written")
+
+    if __name__ == "__main__":
+        app()
+    ```
+    """
+
     pass
 
 
 class FileBinaryRead(io.BufferedReader):
+    """
+    You can use this class to read binary data, receiving `bytes`.
+    The default mode of this class is `mode="rb"`.
+    It is useful for reading binary files like images:
+
+    **Example**
+
+    ```python
+    from typing import Annotated
+
+    import typer_cloup as typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def main(file: Annotated[typer.FileBinaryRead, typer.Option()]):
+        processed_total = 0
+        for bytes_chunk in file:
+            # Process the bytes in bytes_chunk
+            processed_total += len(bytes_chunk)
+            print(f"Processed bytes total: {processed_total}")
+
+    if __name__ == "__main__":
+        app()
+    ```
+    """
+
     pass
 
 
 class FileBinaryWrite(io.BufferedWriter):
+    """
+    You can use this class to write binary data: you pass `bytes` to it instead of
+    strings. The default mode of this class is `mode="wb"`. It is useful for writing
+    binary files like images:
+
+    **Example**
+
+    ```python
+    from typing import Annotated
+
+    import typer_cloup as typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def main(file: Annotated[typer.FileBinaryWrite, typer.Option()]):
+        first_line_str = "some settings\\n"
+        # You cannot write str directly to a binary file; encode it first
+        first_line_bytes = first_line_str.encode("utf-8")
+        # Then you can write the bytes
+        file.write(first_line_bytes)
+        # This is already bytes, it starts with b"
+        second_line = b"la cig\\xc3\\xbce\\xc3\\xb1a trae al ni\\xc3\\xb1o"
+        file.write(second_line)
+        print("Binary file written")
+
+    if __name__ == "__main__":
+        app()
+    ```
+    """
+
     pass
 
 
 class CallbackParam(click.Parameter):
+    """
+    In a callback function, you can declare a function parameter with type
+    `CallbackParam` to access the specific Click
+    [`Parameter`](https://click.palletsprojects.com/en/stable/api/#click.Parameter)
+    object.
+    """
+
     pass
 
 

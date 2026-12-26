@@ -29,6 +29,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
+  "annotated-doc >= 0.0.2",
   "click >= 8.5.0, < 9.0",
   "cloup ~= 4.0",
 ]
@@ -58,10 +59,14 @@ dev = [
 ]
 doc = [
   "cairosvg ~= 2.5.2",
+  "griffe-typingdoc >= 0.3.2, < 1.0",
   "mdx-include ~= 1.4.1",
-  "mkdocs ~= 1.2.4",
+  "mkdocs >= 1.6.1, < 2.0",
   "mkdocs-material ~= 8.1.11",
+  "mkdocstrings >= 1.0.8, < 2.0",
+  "mkdocstrings-python >= 2.0.10, < 3.0",
   "pillow ~= 9.3.0",
+  "ruff == 0.17.3",
 ]
 test = [
   "coverage >= 7.15.4, < 8.0",

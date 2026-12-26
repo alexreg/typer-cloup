@@ -85,4 +85,5 @@ identity. Forward references and `from __future__ import annotations` are
 supported.
 
 The older declaration style, such as
-`name: str = typer.Option("World", "--label")`, remains supported.
+`name: str = typer.Option("World", "--label")`, is deprecated but remains supported.
+Use `Annotated` instead.
