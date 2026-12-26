@@ -1,18 +1,12 @@
 import inspect
 import io
+from collections.abc import Callable, Iterable, Sequence
 from typing import (
     TYPE_CHECKING,
     Annotated,
     Any,
-    Callable,
-    Dict,
-    Iterable,
-    List,
     Optional,
-    Sequence,
-    Type,
     TypeVar,
-    Union,
 )
 
 import click
@@ -29,7 +23,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 NoneType = type(None)
 
-AnyType = Type[Any]
+AnyType = type[Any]
 
 Required = ...
 
@@ -64,7 +58,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         info_name: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Command name used for this invocation, including an alias when
@@ -73,7 +67,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         obj: Annotated[
-            Optional[Any],
+            Any | None,
             Doc(
                 """
                 Application-defined object available through the context.
@@ -81,7 +75,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         auto_envvar_prefix: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Prefix for inferred environment variables. `None` extends the parent's
@@ -90,7 +84,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         default_map: Annotated[
-            Optional[Dict[str, Any]],
+            dict[str, Any] | None,
             Doc(
                 """
                 Mapping of parameter defaults, which may contain nested mappings for
@@ -99,7 +93,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         terminal_width: Annotated[
-            Optional[int],
+            int | None,
             Doc(
                 """
                 Terminal width used for help formatting.
@@ -107,7 +101,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         max_content_width: Annotated[
-            Optional[int],
+            int | None,
             Doc(
                 """
                 Maximum width of wrapped help content.
@@ -124,7 +118,7 @@ class Context(cloup.Context):
             ),
         ] = False,
         allow_extra_args: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Permit unconsumed arguments after parsing.
@@ -132,7 +126,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         allow_interspersed_args: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Permit options between positional arguments.
@@ -140,7 +134,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         ignore_unknown_options: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Leave unknown options in the unconsumed arguments.
@@ -148,7 +142,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         help_option_names: Annotated[
-            Optional[List[str]],
+            list[str] | None,
             Doc(
                 """
                 Names that trigger automatic help.
@@ -156,7 +150,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         token_normalize_func: Annotated[
-            Optional[Callable[[str], str]],
+            Callable[[str], str] | None,
             Doc(
                 """
                 Callable used to normalize command names, option names, and choices.
@@ -164,7 +158,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         color: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Force or disable colored output; `None` uses automatic detection.
@@ -172,7 +166,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         show_default: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Default policy for displaying parameter defaults in help.
@@ -181,7 +175,7 @@ class Context(cloup.Context):
         ] = None,
         # cloup.Context
         align_option_groups: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Align columns across Cloup option groups.
@@ -189,7 +183,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         align_sections: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Align columns across Cloup command sections.
@@ -197,7 +191,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         show_subcommand_aliases: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Display command aliases in help.
@@ -205,7 +199,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         show_constraints: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Display Cloup constraint descriptions in help.
@@ -213,7 +207,7 @@ class Context(cloup.Context):
             ),
         ] = None,
         check_constraints_consistency: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Check whether declared constraints can be satisfied before validating
@@ -222,13 +216,13 @@ class Context(cloup.Context):
             ),
         ] = None,
         formatter_settings: Annotated[
-            Dict[str, Any],
+            dict[str, Any],
             Doc(
                 """
                 Additional settings for the Cloup help formatter.
                 """
             ),
-        ] = {},
+        ] = {},  # noqa: B006 - Preserve the existing public signature default.
     ):
         if auto_envvar_prefix is None:
             if (
@@ -432,25 +426,25 @@ def Default(value: DefaultType) -> DefaultType:
 class CommandInfo:
     def __init__(
         self,
-        name: Optional[str] = None,
+        name: str | None = None,
         *,
-        cls: Optional[Type["TyperCommand"]] = None,
-        context_settings: Optional[Dict[Any, Any]] = None,
-        callback: Optional[Callable[..., Any]] = None,
-        help: Optional[str] = None,
-        epilog: Optional[str] = None,
-        short_help: Optional[str] = None,
+        cls: type["TyperCommand"] | None = None,
+        context_settings: dict[Any, Any] | None = None,
+        callback: Callable[..., Any] | None = None,
+        help: str | None = None,
+        epilog: str | None = None,
+        short_help: str | None = None,
         options_metavar: str = "[OPTIONS]",
         add_help_option: bool = True,
         no_args_is_help: bool = False,
         hidden: bool = False,
         deprecated: bool = False,
-        section: Optional[cloup.Section] = None,
+        section: cloup.Section | None = None,
         constraints: Sequence["BoundConstraintSpec"] = (),
-        show_constraints: Optional[bool] = None,
-        align_option_groups: Optional[bool] = None,
-        aliases: Optional[Iterable[str]] = None,
-        formatter_settings: Optional[Dict[str, Any]] = None,
+        show_constraints: bool | None = None,
+        align_option_groups: bool | None = None,
+        aliases: Iterable[str] | None = None,
+        formatter_settings: dict[str, Any] | None = None,
     ):
         self.name = name
         self.cls = cls
@@ -477,31 +471,31 @@ class TyperInfo:
         self,
         typer_instance: Optional["Typer"] = Default(None),
         *,
-        name: Optional[str] = Default(None),
-        cls: Optional[Type["TyperGroup"]] = Default(None),
+        name: str | None = Default(None),
+        cls: type["TyperGroup"] | None = Default(None),
         invoke_without_command: bool = Default(False),
         no_args_is_help: bool = Default(False),
-        subcommand_metavar: Optional[str] = Default(None),
+        subcommand_metavar: str | None = Default(None),
         chain: bool = Default(False),
-        result_callback: Optional[Callable[..., Any]] = Default(None),
-        section: Optional[cloup.Section] = Default(None),
-        align_sections: Optional[bool] = Default(None),
-        show_subcommand_aliases: Optional[bool] = Default(None),
+        result_callback: Callable[..., Any] | None = Default(None),
+        section: cloup.Section | None = Default(None),
+        align_sections: bool | None = Default(None),
+        show_subcommand_aliases: bool | None = Default(None),
         # Command
-        context_settings: Optional[Dict[Any, Any]] = Default(None),
-        callback: Optional[Callable[..., Any]] = Default(None),
-        help: Optional[str] = Default(None),
-        epilog: Optional[str] = Default(None),
-        short_help: Optional[str] = Default(None),
+        context_settings: dict[Any, Any] | None = Default(None),
+        callback: Callable[..., Any] | None = Default(None),
+        help: str | None = Default(None),
+        epilog: str | None = Default(None),
+        short_help: str | None = Default(None),
         options_metavar: str = Default("[OPTIONS]"),
         add_help_option: bool = Default(True),
         hidden: bool = Default(False),
         deprecated: bool = Default(False),
         constraints: Sequence["BoundConstraintSpec"] = Default(()),
-        show_constraints: Optional[bool] = Default(None),
-        align_option_groups: Optional[bool] = Default(None),
-        aliases: Optional[Iterable[str]] = Default(None),
-        formatter_settings: Optional[Dict[str, Any]] = Default(None),
+        show_constraints: bool | None = Default(None),
+        align_option_groups: bool | None = Default(None),
+        aliases: Iterable[str] | None = Default(None),
+        formatter_settings: dict[str, Any] | None = Default(None),
     ):
         self.typer_instance = typer_instance
         self.name = name
@@ -534,41 +528,40 @@ class ParameterInfo:
     def __init__(
         self,
         *,
-        default: Optional[Any] = None,
-        param_decls: Optional[Sequence[str]] = None,
-        type: Optional[Union[click.types.ParamType[Any], Any]] = None,
-        callback: Optional[Callable[..., Any]] = None,
-        metavar: Optional[str] = None,
+        default: Any | None = None,
+        param_decls: Sequence[str] | None = None,
+        type: click.types.ParamType[Any] | Any | None = None,
+        callback: Callable[..., Any] | None = None,
+        metavar: str | None = None,
         expose_value: bool = True,
         is_eager: bool = False,
-        envvar: Optional[Union[str, List[str]]] = None,
-        shell_complete: Optional[
-            Callable[
-                [click.Context, click.Parameter, str],
-                Union[List["click.shell_completion.CompletionItem"], List[str]],
-            ]
-        ] = None,
-        default_factory: Optional[Callable[[], Any]] = None,
+        envvar: str | list[str] | None = None,
+        shell_complete: Callable[
+            [click.Context, click.Parameter, str],
+            list["click.shell_completion.CompletionItem"] | list[str],
+        ]
+        | None = None,
+        default_factory: Callable[[], Any] | None = None,
         # TyperArgument
-        show_default: Union[bool, str, Callable[[], Union[bool, str]]] = True,
+        show_default: bool | str | Callable[[], bool | str] = True,
         show_choices: bool = True,
         show_envvar: bool = True,
         allow_from_autoenv: bool = False,
-        help: Optional[str] = None,
+        help: str | None = None,
         hidden: bool = False,
         # Choice
         case_sensitive: bool = True,
         # Numbers
-        min: Optional[Union[int, float]] = None,
-        max: Optional[Union[int, float]] = None,
+        min: int | float | None = None,
+        max: int | float | None = None,
         clamp: bool = False,
         # DateTime
-        formats: Optional[List[str]] = None,
+        formats: list[str] | None = None,
         # File
-        mode: Optional[str] = None,
-        encoding: Optional[str] = None,
-        errors: Optional[str] = "strict",
-        lazy: Optional[bool] = None,
+        mode: str | None = None,
+        encoding: str | None = None,
+        errors: str | None = "strict",
+        lazy: bool | None = None,
         atomic: bool = False,
         # Path
         exists: bool = False,
@@ -578,7 +571,7 @@ class ParameterInfo:
         readable: bool = True,
         resolve_path: bool = False,
         allow_dash: bool = False,
-        path_type: Union[None, Type[str], Type[bytes]] = None,
+        path_type: None | type[str] | type[bytes] = None,
         # Shell-Quoted List
         shell_quoted_list: bool = False,
     ):
@@ -631,49 +624,48 @@ class OptionInfo(ParameterInfo):
         self,
         *,
         # ParameterInfo
-        default: Optional[Any] = None,
-        param_decls: Optional[Sequence[str]] = None,
-        type: Optional[Union[click.types.ParamType[Any], Any]] = None,
-        callback: Optional[Callable[..., Any]] = None,
-        metavar: Optional[str] = None,
+        default: Any | None = None,
+        param_decls: Sequence[str] | None = None,
+        type: click.types.ParamType[Any] | Any | None = None,
+        callback: Callable[..., Any] | None = None,
+        metavar: str | None = None,
         expose_value: bool = True,
         is_eager: bool = False,
-        envvar: Optional[Union[str, List[str]]] = None,
-        shell_complete: Optional[
-            Callable[
-                [click.Context, click.Parameter, str],
-                Union[List["click.shell_completion.CompletionItem"], List[str]],
-            ]
-        ] = None,
-        default_factory: Optional[Callable[[], Any]] = None,
+        envvar: str | list[str] | None = None,
+        shell_complete: Callable[
+            [click.Context, click.Parameter, str],
+            list["click.shell_completion.CompletionItem"] | list[str],
+        ]
+        | None = None,
+        default_factory: Callable[[], Any] | None = None,
         # Option
-        show_default: Union[bool, str, Callable[[], Union[bool, str]]] = True,
-        prompt: Union[bool, str] = False,
+        show_default: bool | str | Callable[[], bool | str] = True,
+        prompt: bool | str = False,
         confirmation_prompt: bool = False,
         prompt_required: bool = True,
         hide_input: bool = False,
-        is_flag: Optional[bool] = None,
-        flag_value: Optional[Any] = None,
+        is_flag: bool | None = None,
+        flag_value: Any | None = None,
         count: bool = False,
         allow_from_autoenv: bool = True,
-        help: Optional[str] = None,
+        help: str | None = None,
         hidden: bool = False,
         show_choices: bool = True,
         show_envvar: bool = True,
-        group: Optional[cloup.OptionGroup] = None,
+        group: cloup.OptionGroup | None = None,
         # Choice
         case_sensitive: bool = True,
         # Numbers
-        min: Optional[Union[int, float]] = None,
-        max: Optional[Union[int, float]] = None,
+        min: int | float | None = None,
+        max: int | float | None = None,
         clamp: bool = False,
         # DateTime
-        formats: Optional[List[str]] = None,
+        formats: list[str] | None = None,
         # File
-        mode: Optional[str] = None,
-        encoding: Optional[str] = None,
-        errors: Optional[str] = "strict",
-        lazy: Optional[bool] = None,
+        mode: str | None = None,
+        encoding: str | None = None,
+        errors: str | None = "strict",
+        lazy: bool | None = None,
         atomic: bool = False,
         # Path
         exists: bool = False,
@@ -683,7 +675,7 @@ class OptionInfo(ParameterInfo):
         readable: bool = True,
         resolve_path: bool = False,
         allow_dash: bool = False,
-        path_type: Union[None, Type[str], Type[bytes]] = None,
+        path_type: None | type[str] | type[bytes] = None,
         # Shell-Quoted List
         shell_quoted_list: bool = False,
     ):
@@ -746,41 +738,40 @@ class ArgumentInfo(ParameterInfo):
         self,
         *,
         # ParameterInfo
-        default: Optional[Any] = None,
-        param_decls: Optional[Sequence[str]] = None,
-        type: Optional[Union[click.types.ParamType[Any], Any]] = None,
-        callback: Optional[Callable[..., Any]] = None,
-        metavar: Optional[str] = None,
+        default: Any | None = None,
+        param_decls: Sequence[str] | None = None,
+        type: click.types.ParamType[Any] | Any | None = None,
+        callback: Callable[..., Any] | None = None,
+        metavar: str | None = None,
         expose_value: bool = True,
         is_eager: bool = False,
-        envvar: Optional[Union[str, List[str]]] = None,
-        shell_complete: Optional[
-            Callable[
-                [click.Context, click.Parameter, str],
-                Union[List["click.shell_completion.CompletionItem"], List[str]],
-            ]
-        ] = None,
-        default_factory: Optional[Callable[[], Any]] = None,
+        envvar: str | list[str] | None = None,
+        shell_complete: Callable[
+            [click.Context, click.Parameter, str],
+            list["click.shell_completion.CompletionItem"] | list[str],
+        ]
+        | None = None,
+        default_factory: Callable[[], Any] | None = None,
         # TyperArgument
-        show_default: Union[bool, str, Callable[[], Union[bool, str]]] = True,
+        show_default: bool | str | Callable[[], bool | str] = True,
         show_choices: bool = True,
         show_envvar: bool = True,
         allow_from_autoenv: bool = False,
-        help: Optional[str] = None,
+        help: str | None = None,
         hidden: bool = False,
         # Choice
         case_sensitive: bool = True,
         # Numbers
-        min: Optional[Union[int, float]] = None,
-        max: Optional[Union[int, float]] = None,
+        min: int | float | None = None,
+        max: int | float | None = None,
         clamp: bool = False,
         # DateTime
-        formats: Optional[List[str]] = None,
+        formats: list[str] | None = None,
         # File
-        mode: Optional[str] = None,
-        encoding: Optional[str] = None,
-        errors: Optional[str] = "strict",
-        lazy: Optional[bool] = None,
+        mode: str | None = None,
+        encoding: str | None = None,
+        errors: str | None = "strict",
+        lazy: bool | None = None,
         atomic: bool = False,
         # Path
         exists: bool = False,
@@ -790,7 +781,7 @@ class ArgumentInfo(ParameterInfo):
         readable: bool = True,
         resolve_path: bool = False,
         allow_dash: bool = False,
-        path_type: Union[None, Type[str], Type[bytes]] = None,
+        path_type: None | type[str] | type[bytes] = None,
         # Shell-Quoted List
         shell_quoted_list: bool = False,
     ):

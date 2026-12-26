@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import List, Tuple
 
 import pytest
 
@@ -19,8 +18,8 @@ class Case(Enum):
     "annotation, default, displayed",
     [
         (Case, Case.UPPER, "A"),
-        (List[Case], [Case.UPPER, Case.LOWER], "A, a"),
-        (Tuple[Case, int], (Case.UPPER, 2), "A, 2"),
+        (list[Case], [Case.UPPER, Case.LOWER], "A, a"),
+        (tuple[Case, int], (Case.UPPER, 2), "A, 2"),
     ],
     ids=["scalar", "list", "tuple"],
 )

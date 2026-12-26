@@ -1,5 +1,3 @@
-from typing import Optional
-
 from cloup.constraints import RequireAtLeast, mutually_exclusive
 
 import typer_cloup as typer
@@ -96,7 +94,7 @@ def test_help_hidden_group():
 
     @app.command()
     @option_group("Some group", "foo", hidden=True)
-    def main(foo: Optional[str] = typer.Option(None)):
+    def main(foo: str | None = typer.Option(None)):
         pass  # pragma: no cover
 
     result = runner.invoke(app, ["--help"])

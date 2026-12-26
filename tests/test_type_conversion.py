@@ -1,6 +1,6 @@
 from enum import Enum
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Optional
 
 import pytest
 
@@ -35,7 +35,7 @@ def test_path_callback_preserves_subclass(declaration):
     assert values[0] is expected
 
 
-@pytest.mark.parametrize("annotation", [Optional[str], str | None])
+@pytest.mark.parametrize("annotation", [Optional[str], str | None])  # noqa: UP045 - test both union spellings
 def test_optional(annotation):
     app = typer.Typer()
 
@@ -56,7 +56,8 @@ def test_optional(annotation):
 
 
 @pytest.mark.parametrize(
-    "annotation", [Optional[Tuple[int, int]], tuple[int, int] | None]
+    "annotation",
+    [Optional[tuple[int, int]], tuple[int, int] | None],  # noqa: UP045 - test both union spellings
 )
 def test_optional_tuple(annotation):
     app = typer.Typer()
@@ -104,7 +105,7 @@ def test_optional_tuple_callback_returns_none(declaration):
 
     @app.command()
     def main(
-        numbers: Optional[Tuple[int, int]] = declaration(None, callback=callback),
+        numbers: tuple[int, int] | None = declaration(None, callback=callback),
     ):
         command_values.append(numbers)
 
@@ -160,7 +161,7 @@ class SomeEnum(Enum):
 
 @pytest.mark.parametrize(
     "type_annotation",
-    [List[Path], List[SomeEnum], List[str]],
+    [list[Path], list[SomeEnum], list[str]],
 )
 def test_list_parameters_convert_to_lists(type_annotation):
     # Lists containing objects that are converted by Click (i.e. not Path or Enum)
@@ -181,11 +182,11 @@ def test_list_parameters_convert_to_lists(type_annotation):
 @pytest.mark.parametrize(
     "type_annotation",
     [
-        Tuple[str, str],
-        Tuple[str, Path],
-        Tuple[Path, Path],
-        Tuple[str, SomeEnum],
-        Tuple[SomeEnum, SomeEnum],
+        tuple[str, str],
+        tuple[str, Path],
+        tuple[Path, Path],
+        tuple[str, SomeEnum],
+        tuple[SomeEnum, SomeEnum],
     ],
 )
 def test_tuple_parameter_elements_are_converted_recursively(type_annotation):
@@ -197,7 +198,9 @@ def test_tuple_parameter_elements_are_converted_recursively(type_annotation):
     @app.command()
     def tuple_recursive_conversion(container: type_annotation):
         assert isinstance(container, tuple)
-        for element, expected_type in zip(container, expected_element_types):
+        for element, expected_type in zip(
+            container, expected_element_types, strict=False
+        ):
             assert isinstance(element, expected_type)
 
     result = runner.invoke(app, ["one", "two"])
@@ -207,11 +210,11 @@ def test_tuple_parameter_elements_are_converted_recursively(type_annotation):
 def test_callback():
     app = typer.Typer()
 
-    def value_callback(value: Optional[SomeEnum]):
+    def value_callback(value: SomeEnum | None):
         typer.echo(f"Value: {value}")
 
     @app.command()
-    def main(value: Optional[SomeEnum] = typer.Option(..., callback=value_callback)):
+    def main(value: SomeEnum | None = typer.Option(..., callback=value_callback)):
         pass
 
     result = runner.invoke(app, ["--value", "one"])

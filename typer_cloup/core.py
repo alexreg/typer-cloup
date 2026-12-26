@@ -1,21 +1,12 @@
 import inspect
 import os
 import sys
+from collections.abc import Callable, Mapping, MutableMapping, Sequence
 from enum import Enum
 from gettext import gettext as _
 from typing import (
     TYPE_CHECKING,
     Any,
-    Callable,
-    Dict,
-    List,
-    Mapping,
-    MutableMapping,
-    Optional,
-    Sequence,
-    Tuple,
-    Type,
-    Union,
     cast,
 )
 
@@ -32,7 +23,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 # Copied from click.parser._split_opt to avoid depending on the deprecated parser.
-def _split_opt(opt: str) -> Tuple[str, str]:
+def _split_opt(opt: str) -> tuple[str, str]:
     first = opt[:1]
     if first.isalnum():
         return "", opt
@@ -50,15 +41,15 @@ def _format_default_value(value: Any) -> str:
 
 
 class TyperParameterMixin(click.Parameter):
-    convertor: Optional[Any] = None
+    convertor: Any | None = None
 
-    def __init__(self, convertor: Optional[Any] = None, *args: Any, **kwargs: Any):
+    def __init__(self, convertor: Any | None = None, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)
         self.convertor = convertor
 
     def handle_parse_result(
-        self, ctx: click.Context, opts: Mapping[str, Any], args: List[str]
-    ) -> Tuple[Any, List[str]]:
+        self, ctx: click.Context, opts: Mapping[str, Any], args: list[str]
+    ) -> tuple[Any, list[str]]:
         value, args = super().handle_parse_result(ctx, opts, args)
 
         if self.convertor and self.expose_value:
@@ -78,30 +69,29 @@ class TyperArgument(TyperParameterMixin, cloup.Argument):
         self,
         *,
         # click.Parameter
-        param_decls: List[str],
-        type: Optional[Union[click.types.ParamType[Any], Any]] = None,
-        required: Optional[bool] = None,
-        default: Optional[Any] = None,
-        callback: Optional[Callable[..., Any]] = None,
-        nargs: Optional[int] = None,
-        metavar: Optional[str] = None,
+        param_decls: list[str],
+        type: click.types.ParamType[Any] | Any | None = None,
+        required: bool | None = None,
+        default: Any | None = None,
+        callback: Callable[..., Any] | None = None,
+        nargs: int | None = None,
+        metavar: str | None = None,
         expose_value: bool = True,
         is_eager: bool = False,
-        envvar: Optional[Union[str, List[str]]] = None,
-        shell_complete: Optional[
-            Callable[
-                [click.Context, click.Parameter, str],
-                Union[List["click.shell_completion.CompletionItem"], List[str]],
-            ]
-        ] = None,
+        envvar: str | list[str] | None = None,
+        shell_complete: Callable[
+            [click.Context, click.Parameter, str],
+            list["click.shell_completion.CompletionItem"] | list[str],
+        ]
+        | None = None,
         # TyperParameterMixin
-        convertor: Optional[Any] = None,
+        convertor: Any | None = None,
         # TyperArgument
-        show_default: Union[bool, str, Callable[[], Union[bool, str]]] = True,
+        show_default: bool | str | Callable[[], bool | str] = True,
         show_choices: bool = True,
         show_envvar: bool = True,
         allow_from_autoenv: bool = False,
-        help: Optional[str] = None,
+        help: str | None = None,
         hidden: bool = False,
     ):
         super().__init__(
@@ -125,7 +115,7 @@ class TyperArgument(TyperParameterMixin, cloup.Argument):
         self.show_envvar = show_envvar
         self.hidden = hidden
 
-    def resolve_envvar_value(self, ctx: click.Context) -> Optional[str]:
+    def resolve_envvar_value(self, ctx: click.Context) -> str | None:
         rv = click.Parameter.resolve_envvar_value(self, ctx)
 
         if rv is not None:
@@ -147,7 +137,7 @@ class TyperArgument(TyperParameterMixin, cloup.Argument):
 
         return None
 
-    def get_help_record(self, ctx: click.Context) -> Tuple[str, str]:
+    def get_help_record(self, ctx: click.Context) -> tuple[str, str]:
         # Modified version of click.core.Option.get_help_record()
         # to support arguments
 
@@ -222,7 +212,7 @@ class TyperArgument(TyperParameterMixin, cloup.Argument):
 
         return name, help
 
-    def make_metavar(self, ctx: Optional[click.Context] = None) -> str:
+    def make_metavar(self, ctx: click.Context | None = None) -> str:
         # Modified version of click.core.Argument.make_metavar()
         # to include Argument name
         if self.metavar is not None:
@@ -232,8 +222,8 @@ class TyperArgument(TyperParameterMixin, cloup.Argument):
             return var
         var = (self.name or "").upper()
         if not self.required:
-            var = "[{}]".format(var)
-        get_metavar = cast(Callable[..., Optional[str]], self.type.get_metavar)
+            var = f"[{var}]"
+        get_metavar = cast(Callable[..., str | None], self.type.get_metavar)
         if "ctx" in inspect.signature(get_metavar).parameters:
             type_var = get_metavar(self, ctx=ctx)
         else:
@@ -246,7 +236,7 @@ class TyperArgument(TyperParameterMixin, cloup.Argument):
 
     def shell_complete(
         self, ctx: click.Context, incomplete: str
-    ) -> List["click.shell_completion.CompletionItem"]:
+    ) -> list["click.shell_completion.CompletionItem"]:
         return super().shell_complete(ctx, incomplete)
 
 
@@ -256,44 +246,43 @@ class TyperOption(TyperParameterMixin, cloup.Option):
     def __init__(
         self,
         # click.Parameter
-        param_decls: List[str],
-        type: Optional[Union[click.types.ParamType[Any], Any]] = None,
-        required: Optional[bool] = None,
-        default: Optional[Any] = None,
-        callback: Optional[Callable[..., Any]] = None,
-        nargs: Optional[int] = None,
-        metavar: Optional[str] = None,
+        param_decls: list[str],
+        type: click.types.ParamType[Any] | Any | None = None,
+        required: bool | None = None,
+        default: Any | None = None,
+        callback: Callable[..., Any] | None = None,
+        nargs: int | None = None,
+        metavar: str | None = None,
         expose_value: bool = True,
         is_eager: bool = False,
-        envvar: Optional[Union[str, List[str]]] = None,
-        shell_complete: Optional[
-            Callable[
-                [click.Context, click.Parameter, str],
-                Union[List["click.shell_completion.CompletionItem"], List[str]],
-            ]
-        ] = None,
+        envvar: str | list[str] | None = None,
+        shell_complete: Callable[
+            [click.Context, click.Parameter, str],
+            list["click.shell_completion.CompletionItem"] | list[str],
+        ]
+        | None = None,
         # TyperParameterMixin
-        convertor: Optional[Any] = None,
+        convertor: Any | None = None,
         # click.Option
-        show_default: Union[bool, str, Callable[[], Union[bool, str]]] = False,
-        prompt: Union[bool, str] = False,
-        confirmation_prompt: Union[bool, str] = False,
+        show_default: bool | str | Callable[[], bool | str] = False,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
         prompt_required: bool = True,
         hide_input: bool = False,
-        is_flag: Optional[bool] = None,
-        flag_value: Optional[Any] = None,
+        is_flag: bool | None = None,
+        flag_value: Any | None = None,
         multiple: bool = False,
         count: bool = False,
         allow_from_autoenv: bool = True,
-        help: Optional[str] = None,
+        help: str | None = None,
         hidden: bool = False,
         show_choices: bool = True,
         show_envvar: bool = False,
         # cloup.Option
-        group: Optional[cloup.OptionGroup] = None,
+        group: cloup.OptionGroup | None = None,
     ):
         # Click 8.3 distinguishes an omitted flag_value from an explicit None.
-        kwargs: Dict[str, Any] = {}
+        kwargs: dict[str, Any] = {}
         if flag_value is not None:
             kwargs["flag_value"] = flag_value
         super().__init__(
@@ -326,13 +315,13 @@ class TyperOption(TyperParameterMixin, cloup.Option):
             **kwargs,
         )
 
-    def make_metavar(self, ctx: Optional[click.Context] = None) -> str:
+    def make_metavar(self, ctx: click.Context | None = None) -> str:
         make_metavar = cast(Callable[..., str], super().make_metavar)
         if "ctx" in inspect.signature(make_metavar).parameters:
             return make_metavar(ctx=ctx)
         return make_metavar()
 
-    def resolve_envvar_value(self, ctx: click.Context) -> Optional[str]:
+    def resolve_envvar_value(self, ctx: click.Context) -> str | None:
         rv = click.Parameter.resolve_envvar_value(self, ctx)
 
         if rv is not None:
@@ -354,7 +343,7 @@ class TyperOption(TyperParameterMixin, cloup.Option):
 
         return None
 
-    def get_help_record(self, ctx: click.Context) -> Optional[Tuple[str, str]]:
+    def get_help_record(self, ctx: click.Context) -> tuple[str, str] | None:
         if self.hidden:
             return None
 
@@ -478,7 +467,7 @@ class TyperOption(TyperParameterMixin, cloup.Option):
 
     def shell_complete(
         self, ctx: click.Context, incomplete: str
-    ) -> List["click.shell_completion.CompletionItem"]:
+    ) -> list["click.shell_completion.CompletionItem"]:
         return super().shell_complete(ctx, incomplete)
 
 
@@ -487,7 +476,7 @@ def _typer_main_shell_completion(
     *,
     ctx_args: MutableMapping[str, Any],
     prog_name: str,
-    complete_var: Optional[str] = None,
+    complete_var: str | None = None,
 ) -> None:
     if complete_var is None:
         complete_var = "_{}_COMPLETE".format(prog_name.replace("-", "_").upper())
@@ -506,13 +495,13 @@ def _typer_main_shell_completion(
 class TyperCommand(cloup.Command):
     """A Typer command."""
 
-    context_class: Type[cloup.Context] = Context
+    context_class: type[cloup.Context] = Context
 
     def _main_shell_completion(
         self,
         ctx_args: MutableMapping[str, Any],
         prog_name: str,
-        complete_var: Optional[str] = None,
+        complete_var: str | None = None,
     ) -> None:
         _typer_main_shell_completion(
             self, ctx_args=ctx_args, prog_name=prog_name, complete_var=complete_var
@@ -520,7 +509,7 @@ class TyperCommand(cloup.Command):
 
     def get_arguments_help_section(
         self, ctx: click.Context
-    ) -> Optional[cloup.HelpSection]:
+    ) -> cloup.HelpSection | None:
         def is_arg_hidden(arg: click.Argument) -> bool:
             if isinstance(arg, TyperArgument):
                 return arg.hidden
@@ -539,7 +528,7 @@ class TyperCommand(cloup.Command):
 
     def get_argument_help_record(
         self, arg: click.Argument, ctx: click.Context
-    ) -> Tuple[str, str]:
+    ) -> tuple[str, str]:
         if isinstance(arg, TyperArgument):
             return arg.get_help_record(ctx)
         return super().get_argument_help_record(arg, ctx)
@@ -559,4 +548,4 @@ class TyperCommand(cloup.Command):
 class TyperGroup(TyperCommand, cloup.Group):
     """A Typer group."""
 
-    context_class: Type[cloup.Context] = Context
+    context_class: type[cloup.Context] = Context

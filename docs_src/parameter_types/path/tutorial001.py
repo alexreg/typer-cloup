@@ -1,10 +1,9 @@
 from pathlib import Path
-from typing import Optional
 
 import typer_cloup as typer
 
 
-def main(config: Optional[Path] = typer.Option(None)):
+def main(config: Path | None = typer.Option(None)):
     if config is None:
         typer.echo("No config file")
         raise typer.Abort()

@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 import pytest
 
 import typer_cloup as typer
@@ -19,7 +17,7 @@ def test_optional_list_preserves_none(declaration):
         return [item.upper() for item in value] if value is not None else None
 
     @app.command()
-    def main(values: Optional[List[str]] = declaration(None, callback=callback)):
+    def main(values: list[str] | None = declaration(None, callback=callback)):
         command_values.append(values)
 
     result = runner.invoke(app)
@@ -41,7 +39,7 @@ def test_shell_quoted_optional_list():
     values = []
 
     @app.command()
-    def main(names: Optional[List[str]] = typer.Argument(None, shell_quoted_list=True)):
+    def main(names: list[str] | None = typer.Argument(None, shell_quoted_list=True)):
         values.append(names)
 
     for args, expected in [
@@ -59,7 +57,7 @@ def test_empty_list_defaults_are_preserved(default):
     values = []
 
     @app.command()
-    def main(numbers: List[int] = typer.Option(default)):
+    def main(numbers: list[int] = typer.Option(default)):
         values.append(numbers)
 
     result = runner.invoke(app)
@@ -78,7 +76,7 @@ def test_list_callback_can_clear_value(callback_result):
 
     @app.command()
     def main(
-        names: Optional[List[str]] = typer.Option(["default"], callback=callback),
+        names: list[str] | None = typer.Option(["default"], callback=callback),
     ):
         values.append(names)
 

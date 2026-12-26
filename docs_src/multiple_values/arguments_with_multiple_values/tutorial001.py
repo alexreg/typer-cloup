@@ -1,10 +1,9 @@
 from pathlib import Path
-from typing import List
 
 import typer_cloup as typer
 
 
-def main(files: List[Path], celebration: str):
+def main(files: list[Path], celebration: str):
     for path in files:
         if path.is_file():
             typer.echo(f"This file exists: {path.name}")

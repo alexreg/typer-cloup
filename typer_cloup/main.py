@@ -1,4 +1,5 @@
 import inspect
+from collections.abc import Callable, Iterable, Sequence
 from copy import copy
 from datetime import datetime
 from enum import Enum
@@ -10,15 +11,7 @@ from typing import (
     TYPE_CHECKING,
     Annotated,
     Any,
-    Callable,
-    Dict,
-    Iterable,
-    List,
     Literal,
-    Optional,
-    Sequence,
-    Tuple,
-    Type,
     Union,
     cast,
     get_args,
@@ -31,7 +24,7 @@ import cloup
 from annotated_doc import Doc
 
 try:
-    docstring_parser: Optional[ModuleType] = import_module("docstring_parser")
+    docstring_parser: ModuleType | None = import_module("docstring_parser")
 except ImportError:  # pragma: no cover
     docstring_parser = None
 
@@ -81,7 +74,7 @@ class Typer:
         self,
         *,
         name: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 The name of this application. Mostly used to set the name for
@@ -99,7 +92,7 @@ class Typer:
             ),
         ] = Default(None),
         cls: Annotated[
-            Optional[Type[TyperGroup]],
+            type[TyperGroup] | None,
             Doc(
                 """
                 The class of this app. Mainly used when
@@ -152,7 +145,7 @@ class Typer:
             ),
         ] = Default(False),
         subcommand_metavar: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 **Note**: you probably shouldn't use this parameter, it is inherited
@@ -178,7 +171,7 @@ class Typer:
             ),
         ] = Default(False),
         result_callback: Annotated[
-            Optional[Callable[..., Any]],
+            Callable[..., Any] | None,
             Doc(
                 """
                 **Note**: you probably shouldn't use this parameter, it is inherited
@@ -191,7 +184,7 @@ class Typer:
             ),
         ] = Default(None),
         align_sections: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Align definition columns across Cloup command help sections.
@@ -199,7 +192,7 @@ class Typer:
             ),
         ] = Default(None),
         show_subcommand_aliases: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Show command aliases alongside canonical command names in help.
@@ -208,7 +201,7 @@ class Typer:
         ] = Default(None),
         # Command
         aliases: Annotated[
-            Optional[Iterable[str]],
+            Iterable[str] | None,
             Doc(
                 """
                 Additional names when this application is registered as a subgroup.
@@ -216,7 +209,7 @@ class Typer:
             ),
         ] = Default(None),
         section: Annotated[
-            Optional[cloup.Section],
+            cloup.Section | None,
             Doc(
                 """
                 Section metadata for the application. Use command-level `section`
@@ -233,7 +226,7 @@ class Typer:
             ),
         ] = Default(()),
         context_settings: Annotated[
-            Optional[Dict[Any, Any]],
+            dict[Any, Any] | None,
             Doc(
                 """
                 Pass configurations for the [context](/tutorial/commands/context.md).
@@ -253,7 +246,7 @@ class Typer:
             ),
         ] = Default(None),
         formatter_settings: Annotated[
-            Optional[Dict[str, Any]],
+            dict[str, Any] | None,
             Doc(
                 """
                 Cloup help formatter settings for this application.
@@ -261,7 +254,7 @@ class Typer:
             ),
         ] = Default(None),
         callback: Annotated[
-            Optional[Callable[..., Any]],
+            Callable[..., Any] | None,
             Doc(
                 """
                 Add a callback to the main Typer app. Can be overridden with
@@ -283,7 +276,7 @@ class Typer:
             ),
         ] = Default(None),
         help: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Help text for the main Typer app. See
@@ -302,7 +295,7 @@ class Typer:
             ),
         ] = Default(None),
         epilog: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Text that will be printed right after the help text.
@@ -318,7 +311,7 @@ class Typer:
             ),
         ] = Default(None),
         short_help: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 A shortened version of the help text that can be used e.g. in the help
@@ -404,7 +397,7 @@ class Typer:
             ),
         ] = Default(False),
         align_option_groups: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Align definition columns across Cloup option groups.
@@ -412,7 +405,7 @@ class Typer:
             ),
         ] = Default(None),
         show_constraints: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Display Cloup constraint descriptions in help.
@@ -447,14 +440,14 @@ class Typer:
             align_option_groups=align_option_groups,
             show_constraints=show_constraints,
         )
-        self.registered_groups: List[TyperInfo] = []
-        self.registered_commands: List[CommandInfo] = []
-        self.registered_callback: Optional[TyperInfo] = None
+        self.registered_groups: list[TyperInfo] = []
+        self.registered_commands: list[CommandInfo] = []
+        self.registered_callback: TyperInfo | None = None
 
     def callback(
         self,
         name: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Application or command-group name. Sub-app registration can override it;
@@ -464,7 +457,7 @@ class Typer:
         ] = Default(None),
         *,
         cls: Annotated[
-            Optional[Type[TyperGroup]],
+            type[TyperGroup] | None,
             Doc(
                 """
                 The class of this app. Mainly used when
@@ -484,7 +477,7 @@ class Typer:
             ),
         ] = Default(False),
         subcommand_metavar: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 **Note**: you probably shouldn't use this parameter, it is inherited
@@ -510,7 +503,7 @@ class Typer:
             ),
         ] = Default(False),
         result_callback: Annotated[
-            Optional[Callable[..., Any]],
+            Callable[..., Any] | None,
             Doc(
                 """
                 **Note**: you probably shouldn't use this parameter, it is inherited
@@ -524,7 +517,7 @@ class Typer:
         ] = Default(None),
         # Command
         aliases: Annotated[
-            Optional[Iterable[str]],
+            Iterable[str] | None,
             Doc(
                 """
                 Additional names when this application is registered as a subgroup.
@@ -540,7 +533,7 @@ class Typer:
             ),
         ] = Default(()),
         context_settings: Annotated[
-            Optional[Dict[Any, Any]],
+            dict[Any, Any] | None,
             Doc(
                 """
                 Pass configurations for the [context](/tutorial/commands/context.md).
@@ -550,7 +543,7 @@ class Typer:
             ),
         ] = Default(None),
         formatter_settings: Annotated[
-            Optional[Dict[str, Any]],
+            dict[str, Any] | None,
             Doc(
                 """
                 Cloup help formatter settings for this application.
@@ -558,7 +551,7 @@ class Typer:
             ),
         ] = Default(None),
         help: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Help text for the command. See
@@ -569,7 +562,7 @@ class Typer:
             ),
         ] = Default(None),
         epilog: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Text that will be printed right after the help text.
@@ -577,7 +570,7 @@ class Typer:
             ),
         ] = Default(None),
         short_help: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 A shortened version of the help text that can be used e.g. in the help
@@ -637,7 +630,7 @@ class Typer:
             ),
         ] = Default(False),
         align_option_groups: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Align definition columns across Cloup option groups.
@@ -645,7 +638,7 @@ class Typer:
             ),
         ] = Default(None),
         show_constraints: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Display Cloup constraint descriptions in help.
@@ -715,7 +708,7 @@ class Typer:
     def command(
         self,
         name: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 The name of this command.
@@ -724,7 +717,7 @@ class Typer:
         ] = None,
         *,
         cls: Annotated[
-            Optional[Type[TyperCommand]],
+            type[TyperCommand] | None,
             Doc(
                 """
                 The class of this command. Mainly used when
@@ -735,7 +728,7 @@ class Typer:
             ),
         ] = None,
         aliases: Annotated[
-            Optional[Iterable[str]],
+            Iterable[str] | None,
             Doc(
                 """
                 Alternative command names recognized by the parent group.
@@ -743,7 +736,7 @@ class Typer:
             ),
         ] = None,
         section: Annotated[
-            Optional[cloup.Section],
+            cloup.Section | None,
             Doc(
                 """
                 Cloup help section containing this command.
@@ -759,7 +752,7 @@ class Typer:
             ),
         ] = (),
         context_settings: Annotated[
-            Optional[Dict[Any, Any]],
+            dict[Any, Any] | None,
             Doc(
                 """
                 Pass configurations for the [context](/tutorial/commands/context.md).
@@ -769,7 +762,7 @@ class Typer:
             ),
         ] = None,
         formatter_settings: Annotated[
-            Optional[Dict[str, Any]],
+            dict[str, Any] | None,
             Doc(
                 """
                 Cloup help formatter settings for this application.
@@ -777,7 +770,7 @@ class Typer:
             ),
         ] = None,
         help: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Help text for the command. See
@@ -788,7 +781,7 @@ class Typer:
             ),
         ] = None,
         epilog: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Text that will be printed right after the help text.
@@ -796,7 +789,7 @@ class Typer:
             ),
         ] = None,
         short_help: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 A shortened version of the help text that can be used e.g. in the help
@@ -806,7 +799,7 @@ class Typer:
             ),
         ] = None,
         options_metavar: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 In the example usage string of the help text for a command, the default
@@ -856,7 +849,7 @@ class Typer:
             ),
         ] = False,
         align_option_groups: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Align definition columns across Cloup option groups.
@@ -864,7 +857,7 @@ class Typer:
             ),
         ] = None,
         show_constraints: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Display Cloup constraint descriptions in help.
@@ -942,7 +935,7 @@ class Typer:
         ],
         *,
         name: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 The name of this subcommand. See
@@ -953,7 +946,7 @@ class Typer:
             ),
         ] = Default(None),
         cls: Annotated[
-            Optional[Type[TyperGroup]],
+            type[TyperGroup] | None,
             Doc(
                 """
                 The class of this subcommand. Mainly used when
@@ -973,7 +966,7 @@ class Typer:
             ),
         ] = Default(False),
         subcommand_metavar: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 **Note**: you probably shouldn't use this parameter, it is inherited
@@ -999,7 +992,7 @@ class Typer:
             ),
         ] = Default(False),
         result_callback: Annotated[
-            Optional[Callable[..., Any]],
+            Callable[..., Any] | None,
             Doc(
                 """
                 **Note**: you probably shouldn't use this parameter, it is inherited
@@ -1013,7 +1006,7 @@ class Typer:
         ] = Default(None),
         # Command
         aliases: Annotated[
-            Optional[Iterable[str]],
+            Iterable[str] | None,
             Doc(
                 """
                 Additional names when this application is registered as a subgroup.
@@ -1021,7 +1014,7 @@ class Typer:
             ),
         ] = Default(None),
         section: Annotated[
-            Optional[cloup.Section],
+            cloup.Section | None,
             Doc(
                 """
                 Section metadata for the application. Use command-level `section`
@@ -1038,7 +1031,7 @@ class Typer:
             ),
         ] = Default(()),
         context_settings: Annotated[
-            Optional[Dict[Any, Any]],
+            dict[Any, Any] | None,
             Doc(
                 """
                 Pass configurations for the [context](/tutorial/commands/context.md).
@@ -1048,7 +1041,7 @@ class Typer:
             ),
         ] = Default(None),
         formatter_settings: Annotated[
-            Optional[Dict[str, Any]],
+            dict[str, Any] | None,
             Doc(
                 """
                 Cloup help formatter settings for this application.
@@ -1056,7 +1049,7 @@ class Typer:
             ),
         ] = Default(None),
         callback: Annotated[
-            Optional[Callable[..., Any]],
+            Callable[..., Any] | None,
             Doc(
                 """
                 Add a callback to this app. See
@@ -1066,7 +1059,7 @@ class Typer:
             ),
         ] = Default(None),
         help: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Help text for the subcommand. See
@@ -1077,7 +1070,7 @@ class Typer:
             ),
         ] = Default(None),
         epilog: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 Text that will be printed right after the help text.
@@ -1085,7 +1078,7 @@ class Typer:
             ),
         ] = Default(None),
         short_help: Annotated[
-            Optional[str],
+            str | None,
             Doc(
                 """
                 A shortened version of the help text that can be used e.g. in the help
@@ -1145,7 +1138,7 @@ class Typer:
             ),
         ] = Default(False),
         align_option_groups: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Align definition columns across Cloup option groups.
@@ -1153,7 +1146,7 @@ class Typer:
             ),
         ] = Default(None),
         show_constraints: Annotated[
-            Optional[bool],
+            bool | None,
             Doc(
                 """
                 Display Cloup constraint descriptions in help.
@@ -1398,21 +1391,27 @@ def get_command(typer_instance: Typer) -> click.Command:
             single_command.context_settings = typer_instance.info.context_settings
 
         return get_command_from_info(single_command)
-    assert False, "Could not get a command for this Typer instance"  # pragma no cover
+    raise AssertionError(
+        "Could not get a command for this Typer instance"
+    )  # pragma: no cover
 
 
-def get_group_name(typer_info: TyperInfo) -> Optional[str]:
+def get_group_name(typer_info: TyperInfo) -> str | None:
     if typer_info.callback:
         # Priority 1: Callback passed in app.add_sub()
-        return get_command_name(typer_info.callback.__name__)
+        return get_command_name(cast(Any, typer_info.callback).__name__)
     if typer_info.typer_instance:
         registered_callback = typer_info.typer_instance.registered_callback
         if registered_callback:
             if registered_callback.callback:
                 # Priority 2: Callback passed in @subapp.callback()
-                return get_command_name(registered_callback.callback.__name__)
+                return get_command_name(
+                    cast(Any, registered_callback.callback).__name__
+                )
         if typer_info.typer_instance.info.callback:
-            return get_command_name(typer_info.typer_instance.info.callback.__name__)
+            return get_command_name(
+                cast(Any, typer_info.typer_instance.info.callback).__name__
+            )
     return None
 
 
@@ -1462,7 +1461,7 @@ def solve_typer_info_help(typer_info: TyperInfo) -> str:
 
 
 def solve_typer_info_defaults(typer_info: TyperInfo) -> TyperInfo:
-    values: Dict[str, Any] = {}
+    values: dict[str, Any] = {}
     name = None
     for name, value in typer_info.__dict__.items():
         # Priority 1: Value was set in app.add_sub()
@@ -1472,7 +1471,7 @@ def solve_typer_info_defaults(typer_info: TyperInfo) -> TyperInfo:
         # Priority 2: Value was set in @subapp.callback()
         try:
             callback_value = getattr(
-                typer_info.typer_instance.registered_callback,  # type: ignore[union-attr]
+                getattr(typer_info.typer_instance, "registered_callback", None),
                 name,
             )
             if not isinstance(callback_value, DefaultPlaceholder):
@@ -1500,9 +1499,9 @@ def get_group_from_info(group_info: TyperInfo) -> click.Group:
     assert group_info.typer_instance, (
         "A Typer instance is needed to generate a Click Group"
     )
-    commands: Dict[str, click.Command] = {}
+    commands: dict[str, click.Command] = {}
     # Build sections without mutating the registered section objects.
-    sections: Dict[cloup.Section, cloup.Section] = {}
+    sections: dict[cloup.Section, cloup.Section] = {}
     for command_info in group_info.typer_instance.registered_commands:
         command = get_command_from_info(command_info=command_info)
         if command.name:
@@ -1539,10 +1538,10 @@ def get_group_from_info(group_info: TyperInfo) -> click.Group:
         convertors,
         context_param_name,
     ) = get_params_convertors_ctx_param_name_from_function(solved_info.callback)
-    cls = cast(Optional[Type[click.Group]], solved_info.cls) or TyperGroup
-    kwargs: Dict[str, Any] = {}
+    cls = cast(type[click.Group] | None, solved_info.cls) or TyperGroup
+    kwargs: dict[str, Any] = {}
     group_commands = commands
-    sections_to_add: List[cloup.Section] = []
+    sections_to_add: list[cloup.Section] = []
     if issubclass(cls, cloup.Group):
         for section in sections.values():
             section_copy = copy(section)
@@ -1561,17 +1560,17 @@ def get_group_from_info(group_info: TyperInfo) -> click.Group:
             for name, command in commands.items()
             if name not in sectioned_names
         }
-        kwargs = dict(
-            align_sections=solved_info.align_sections,
-            show_subcommand_aliases=solved_info.show_subcommand_aliases,
-            constraints=get_constraints(
+        kwargs = {
+            "align_sections": solved_info.align_sections,
+            "show_subcommand_aliases": solved_info.show_subcommand_aliases,
+            "constraints": get_constraints(
                 callback=solved_info.callback,
                 constraints=solved_info.constraints,
             ),
-            show_constraints=solved_info.show_constraints,
-            align_option_groups=solved_info.align_option_groups,
-            formatter_settings=solved_info.formatter_settings,
-        )
+            "show_constraints": solved_info.show_constraints,
+            "align_option_groups": solved_info.align_option_groups,
+            "formatter_settings": solved_info.formatter_settings,
+        }
     group = cls(
         name=solved_info.name or "",
         commands=group_commands,
@@ -1615,8 +1614,8 @@ def get_command_name(name: str) -> str:
 
 
 def get_params_convertors_ctx_param_name_from_function(
-    callback: Optional[Callable[..., Any]],
-) -> Tuple[List[Union[click.Argument, click.Option]], Dict[str, Any], Optional[str]]:
+    callback: Callable[..., Any] | None,
+) -> tuple[list[click.Argument | click.Option], dict[str, Any], str | None]:
     params = {}
     convertors = {}
     context_param_name = None
@@ -1655,7 +1654,9 @@ def get_params_convertors_ctx_param_name_from_function(
 
 def get_command_from_info(command_info: CommandInfo) -> click.Command:
     assert command_info.callback, "A command must have a callback function"
-    name = command_info.name or get_command_name(command_info.callback.__name__)
+    name = command_info.name or get_command_name(
+        cast(Any, command_info.callback).__name__
+    )
     use_help = command_info.help
     if use_help is None:
         use_help = inspect.getdoc(command_info.callback)
@@ -1667,17 +1668,17 @@ def get_command_from_info(command_info: CommandInfo) -> click.Command:
         context_param_name,
     ) = get_params_convertors_ctx_param_name_from_function(command_info.callback)
     cls = command_info.cls or TyperCommand
-    kwargs: Dict[str, Any] = {}
+    kwargs: dict[str, Any] = {}
     if issubclass(cls, cloup.Command):
-        kwargs = dict(
-            constraints=get_constraints(
+        kwargs = {
+            "constraints": get_constraints(
                 callback=command_info.callback,
                 constraints=command_info.constraints,
             ),
-            show_constraints=command_info.show_constraints,
-            align_option_groups=command_info.align_option_groups,
-            formatter_settings=command_info.formatter_settings,
-        )
+            "show_constraints": command_info.show_constraints,
+            "align_option_groups": command_info.align_option_groups,
+            "formatter_settings": command_info.formatter_settings,
+        }
     command = cls(
         name=name,
         context_settings=command_info.context_settings,
@@ -1703,8 +1704,8 @@ def get_command_from_info(command_info: CommandInfo) -> click.Command:
     return command
 
 
-def determine_type_convertor(type_: Any) -> Optional[Callable[[Any], Any]]:
-    convertor: Optional[Callable[[Any], Any]] = None
+def determine_type_convertor(type_: Any) -> Callable[[Any], Any] | None:
+    convertor: Callable[[Any], Any] | None = None
     if lenient_issubclass(type_, Path):
         convertor = param_path_convertor
     if lenient_issubclass(type_, Enum):
@@ -1712,13 +1713,13 @@ def determine_type_convertor(type_: Any) -> Optional[Callable[[Any], Any]]:
     return convertor
 
 
-def param_path_convertor(value: Optional[Union[str, Path]] = None) -> Optional[Path]:
+def param_path_convertor(value: str | Path | None = None) -> Path | None:
     if value is not None:
         return value if isinstance(value, Path) else Path(value)
     return None
 
 
-def generate_enum_convertor(enum: Type[Enum]) -> Callable[[Any], Any]:
+def generate_enum_convertor(enum: type[Enum]) -> Callable[[Any], Any]:
     val_map = {str(val.value): val for val in enum}
 
     def convertor(value: Any) -> Any:
@@ -1734,10 +1735,10 @@ def generate_enum_convertor(enum: Type[Enum]) -> Callable[[Any], Any]:
 
 
 def generate_list_convertor(
-    convertor: Optional[Callable[[Any], Any]],
+    convertor: Callable[[Any], Any] | None,
     default_value: Any,
-) -> Callable[[Optional[Sequence[Any]]], Optional[List[Any]]]:
-    def internal_convertor(value: Optional[Sequence[Any]]) -> Optional[List[Any]]:
+) -> Callable[[Sequence[Any] | None], list[Any] | None]:
+    def internal_convertor(value: Sequence[Any] | None) -> list[Any] | None:
         if value is None or (default_value is None and len(value) == 0):
             return None
         return [convertor(v) if convertor else v for v in value]
@@ -1747,17 +1748,17 @@ def generate_list_convertor(
 
 def generate_tuple_convertor(
     types: Sequence[Any],
-) -> Callable[[Optional[Tuple[Any, ...]]], Optional[Tuple[Any, ...]]]:
+) -> Callable[[tuple[Any, ...] | None], tuple[Any, ...] | None]:
     convertors = [determine_type_convertor(type_) for type_ in types]
 
     def internal_convertor(
-        param_args: Optional[Tuple[Any, ...]],
-    ) -> Optional[Tuple[Any, ...]]:
+        param_args: tuple[Any, ...] | None,
+    ) -> tuple[Any, ...] | None:
         if param_args is None:
             return None
         return tuple(
             convertor(arg) if convertor else arg
-            for (convertor, arg) in zip(convertors, param_args)
+            for (convertor, arg) in zip(convertors, param_args, strict=False)
         )
 
     return internal_convertor
@@ -1765,14 +1766,14 @@ def generate_tuple_convertor(
 
 def get_callback(
     *,
-    callback: Optional[Callable[..., Any]] = None,
+    callback: Callable[..., Any] | None = None,
     params: Sequence[click.Parameter] = [],
-    context_param_name: Optional[str] = None,
-) -> Optional[Callable[..., Any]]:
+    context_param_name: str | None = None,
+) -> Callable[..., Any] | None:
     if not callback:
         return None
     parameters = get_params_from_function(callback)
-    use_params: Dict[str, Any] = {}
+    use_params: dict[str, Any] = {}
     for param_name in parameters:
         use_params[param_name] = None
     for param in params:
@@ -1792,7 +1793,7 @@ def get_callback(
 
 def get_constraints(
     *,
-    callback: Optional[Callable[..., Any]] = None,
+    callback: Callable[..., Any] | None = None,
     constraints: Sequence["BoundConstraintSpec"] = (),
 ) -> Sequence["BoundConstraintSpec"]:
     if not callback:
@@ -1810,9 +1811,9 @@ def get_click_type(
 ) -> click.ParamType[Any]:
     if annotation == Any:
         return click.UNPROCESSED
-    if annotation == str:
+    if annotation is str:
         return click.STRING
-    elif annotation == int:
+    elif annotation is int:
         if parameter_info.min is not None or parameter_info.max is not None:
             min_ = None
             max_ = None
@@ -1823,7 +1824,7 @@ def get_click_type(
             return click.IntRange(min=min_, max=max_, clamp=parameter_info.clamp)
         else:
             return click.INT
-    elif annotation == float:
+    elif annotation is float:
         if parameter_info.min is not None or parameter_info.max is not None:
             return click.FloatRange(
                 min=parameter_info.min,
@@ -1832,7 +1833,7 @@ def get_click_type(
             )
         else:
             return click.FLOAT
-    elif annotation == bool:
+    elif annotation is bool:
         return click.BOOL
     elif annotation == UUID:
         return click.UUID
@@ -1896,18 +1897,16 @@ def get_click_type(
             get_args(annotation),
             case_sensitive=parameter_info.case_sensitive,
         )
-    raise RuntimeError(f"Type not yet supported: {annotation}")  # pragma no cover
+    raise RuntimeError(f"Type not yet supported: {annotation}")  # pragma: no cover
 
 
-def lenient_issubclass(
-    cls: Any, class_or_tuple: Union[AnyType, Tuple[AnyType, ...]]
-) -> bool:
+def lenient_issubclass(cls: Any, class_or_tuple: AnyType | tuple[AnyType, ...]) -> bool:
     return isinstance(cls, type) and issubclass(cls, class_or_tuple)
 
 
 def get_click_param(
     param: ParamMeta,
-) -> Tuple[Union[click.Argument, click.Option], Any]:
+) -> tuple[click.Argument | click.Option, Any]:
     # First, find out what will be:
     # * ParameterInfo (ArgumentInfo or OptionInfo)
     # * default_value
@@ -1961,7 +1960,7 @@ def get_click_param(
                 )
             origin = get_origin(main_type)
         # Handle Tuples and Lists
-        if lenient_issubclass(origin, List):
+        if lenient_issubclass(origin, list):
             main_type = get_args(main_type)[0]
             assert parameter_info.type is not None or not get_origin(main_type), (
                 "List types with complex sub-types are not currently supported"
@@ -1970,7 +1969,7 @@ def get_click_param(
                 parameter_type = SHELL_QUOTED_LIST
             else:
                 is_list = True
-        elif lenient_issubclass(origin, Tuple):  # type: ignore
+        elif lenient_issubclass(origin, tuple):
             types = []
             for type_ in get_args(main_type):
                 assert parameter_info.type is not None or not get_origin(type_), (
@@ -2087,21 +2086,21 @@ def get_click_param(
             ),
             convertor,
         )
-    assert False, "A click.Parameter should be returned"  # pragma no cover
+    raise AssertionError("A click.Parameter should be returned")  # pragma: no cover
 
 
 def get_param_callback(
     *,
-    callback: Optional[Callable[..., Any]] = None,
-    convertor: Optional[Callable[..., Any]] = None,
-) -> Optional[Callable[..., Any]]:
+    callback: Callable[..., Any] | None = None,
+    convertor: Callable[..., Any] | None = None,
+) -> Callable[..., Any] | None:
     if not callback:
         return None
     parameters = get_params_from_function(callback)
     ctx_name = None
     click_param_name = None
     value_name = None
-    untyped_names: List[str] = []
+    untyped_names: list[str] = []
     for param_name, param_sig in parameters.items():
         if lenient_issubclass(param_sig.annotation, click.Context):
             ctx_name = param_name
@@ -2125,7 +2124,7 @@ def get_param_callback(
             )
 
     def wrapper(ctx: click.Context, param: click.Parameter, value: Any) -> Any:
-        use_params: Dict[str, Any] = {}
+        use_params: dict[str, Any] = {}
         if ctx_name:
             use_params[ctx_name] = ctx
         if click_param_name:
@@ -2143,15 +2142,15 @@ def get_param_callback(
 
 
 def get_param_completion(
-    callback: Optional[Callable[..., Any]] = None,
-) -> Optional[Callable[..., Any]]:
+    callback: Callable[..., Any] | None = None,
+) -> Callable[..., Any] | None:
     if not callback:
         return None
     parameters = get_params_from_function(callback)
     ctx_name = None
     param_name = None
     incomplete_name = None
-    unassigned_params = [param for param in parameters.values()]
+    unassigned_params = list(parameters.values())
     for param_sig in unassigned_params[:]:
         if lenient_issubclass(param_sig.annotation, click.Context):
             ctx_name = param_sig.name
@@ -2181,9 +2180,9 @@ def get_param_completion(
         )
 
     def wrapper(
-        ctx: click.Context, param: click.Parameter, incomplete: Optional[str]
+        ctx: click.Context, param: click.Parameter, incomplete: str | None
     ) -> Any:
-        use_params: Dict[str, Any] = {}
+        use_params: dict[str, Any] = {}
         if ctx_name:
             use_params[ctx_name] = ctx
         if param_name:

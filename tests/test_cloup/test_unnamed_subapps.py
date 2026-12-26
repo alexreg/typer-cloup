@@ -61,7 +61,7 @@ def test_unnamed_subapp_replaces_parent_command():
     child = typer.Typer()
 
     @app.command("hello", section=Section("Parent"), help="Old greeting")
-    def original():
+    def original():  # pragma: no cover - callback must not execute.
         pytest.fail("Replaced command was invoked")
 
     @child.command()
@@ -86,7 +86,7 @@ def test_unnamed_subapp_warns_and_ignores_callback():
     callbacks = []
 
     @child.callback()
-    def callback():
+    def callback():  # pragma: no cover - callback must not execute.
         callbacks.append(None)
 
     @child.command()

@@ -1,15 +1,11 @@
 import inspect
+from collections.abc import Callable
 from gettext import gettext as _
 from importlib import metadata
 from typing import (
     TYPE_CHECKING,
     Annotated,
     Any,
-    Callable,
-    List,
-    Optional,
-    Type,
-    Union,
     cast,
 )
 
@@ -27,7 +23,7 @@ if TYPE_CHECKING:  # pragma: no cover
 def Option(
     # Parameter
     default: Annotated[
-        Optional[Any],
+        Any | None,
         Doc(
             """
             Usually, [CLI options](/tutorial/options/index.md) are optional and have a
@@ -76,7 +72,7 @@ def Option(
         ),
     ],
     type: Annotated[
-        Optional[Union[click.types.ParamType[Any], Any]],
+        click.types.ParamType[Any] | Any | None,
         Doc(
             """
             Use your own custom types in Typer applications by providing a parser
@@ -135,7 +131,7 @@ def Option(
         ),
     ] = None,
     callback: Annotated[
-        Optional[Callable[..., Any]],
+        Callable[..., Any] | None,
         Doc(
             """
             Add a callback to this CLI Option, to execute additional logic after its
@@ -159,7 +155,7 @@ def Option(
         ),
     ] = None,
     metavar: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Customize the name displayed in the [help text](/tutorial/options/help.md)
@@ -203,7 +199,7 @@ def Option(
         ),
     ] = False,
     envvar: Annotated[
-        Optional[Union[str, List[str]]],
+        str | list[str] | None,
         Doc(
             """
             Configure a CLI Option to read its value from an environment variable if it
@@ -221,12 +217,11 @@ def Option(
         ),
     ] = None,
     shell_complete: Annotated[
-        Optional[
-            Callable[
-                [click.Context, click.Parameter, str],
-                Union[List["click.shell_completion.CompletionItem"], List[str]],
-            ]
-        ],
+        Callable[
+            [click.Context, click.Parameter, str],
+            list["click.shell_completion.CompletionItem"] | list[str],
+        ]
+        | None,
         Doc(
             """
             Completion callback accepting any of `ctx`, `param`, and `incomplete`.
@@ -235,7 +230,7 @@ def Option(
         ),
     ] = None,
     default_factory: Annotated[
-        Optional[Callable[[], Any]],
+        Callable[[], Any] | None,
         Doc(
             """
             Provide a custom function that dynamically generates a
@@ -260,7 +255,7 @@ def Option(
     ] = None,
     # Option
     show_default: Annotated[
-        Union[bool, str, Callable[[], Union[bool, str]]],
+        bool | str | Callable[[], bool | str],
         Doc(
             """
             When set to `False`, don't show the default value of this CLI Option in the
@@ -279,7 +274,7 @@ def Option(
         ),
     ] = True,
     prompt: Annotated[
-        Union[bool, str],
+        bool | str,
         Doc(
             """
             When set to `True`, a prompt will appear to ask for the value of this CLI
@@ -352,7 +347,7 @@ def Option(
         ),
     ] = False,
     is_flag: Annotated[
-        Optional[bool],
+        bool | None,
         Doc(
             """
             Set to `False` to accept a value for a `bool` annotation instead of
@@ -361,7 +356,7 @@ def Option(
         ),
     ] = None,
     flag_value: Annotated[
-        Optional[Any],
+        Any | None,
         Doc(
             """
             Value associated with activating a flag. An omitted value lets Click choose
@@ -407,7 +402,7 @@ def Option(
         ),
     ] = True,
     help: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Help text for this CLI Option. See
@@ -471,7 +466,7 @@ def Option(
         ),
     ] = True,
     group: Annotated[
-        Optional[cloup.OptionGroup],
+        cloup.OptionGroup | None,
         Doc(
             """
             Cloup `OptionGroup` containing this option, including its help and
@@ -513,7 +508,7 @@ def Option(
     ] = True,
     # Numbers
     min: Annotated[
-        Optional[Union[int, float]],
+        int | float | None,
         Doc(
             """
             For a CLI Option representing a
@@ -537,7 +532,7 @@ def Option(
         ),
     ] = None,
     max: Annotated[
-        Optional[Union[int, float]],
+        int | float | None,
         Doc(
             """
             For a CLI Option representing a
@@ -588,7 +583,7 @@ def Option(
     ] = False,
     # DateTime
     formats: Annotated[
-        Optional[List[str]],
+        list[str] | None,
         Doc(
             """
             For a CLI Option representing a
@@ -616,7 +611,7 @@ def Option(
     ] = None,
     # File
     mode: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             For a CLI Option representing a
@@ -636,7 +631,7 @@ def Option(
         ),
     ] = None,
     encoding: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Customize the encoding of this CLI Option represented by a
@@ -655,7 +650,7 @@ def Option(
         ),
     ] = None,
     errors: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             **Note**: you probably shouldn't use this parameter, it is inherited from
@@ -668,7 +663,7 @@ def Option(
         ),
     ] = "strict",
     lazy: Annotated[
-        Optional[bool],
+        bool | None,
         Doc(
             """
             For a CLI Option representing a
@@ -851,7 +846,7 @@ def Option(
         ),
     ] = False,
     path_type: Annotated[
-        Union[None, Type[str], Type[bytes]],
+        None | type[str] | type[bytes],
         Doc(
             """
             Click path representation, such as `str` or `bytes`. A `Path` annotation
@@ -952,7 +947,7 @@ def Option(
 def Argument(
     # Parameter
     default: Annotated[
-        Optional[Any],
+        Any | None,
         Doc(
             """
             By default, CLI arguments are required. However, by giving them a default
@@ -978,7 +973,7 @@ def Argument(
     ] = ...,
     *,
     type: Annotated[
-        Optional[Union[click.types.ParamType[Any], Any]],
+        click.types.ParamType[Any] | Any | None,
         Doc(
             """
             Use your own custom types in Typer applications by providing a parser
@@ -1037,7 +1032,7 @@ def Argument(
         ),
     ] = None,
     callback: Annotated[
-        Optional[Callable[..., Any]],
+        Callable[..., Any] | None,
         Doc(
             """
             Add a callback to this CLI Argument, to execute additional logic with the
@@ -1061,7 +1056,7 @@ def Argument(
         ),
     ] = None,
     metavar: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Customize the name displayed in the help text to represent this CLI
@@ -1107,7 +1102,7 @@ def Argument(
         ),
     ] = False,
     envvar: Annotated[
-        Optional[Union[str, List[str]]],
+        str | list[str] | None,
         Doc(
             """
             Configure an argument to read a value from an environment variable if it is
@@ -1126,12 +1121,11 @@ def Argument(
         ),
     ] = None,
     shell_complete: Annotated[
-        Optional[
-            Callable[
-                [click.Context, click.Parameter, str],
-                Union[List["click.shell_completion.CompletionItem"], List[str]],
-            ]
-        ],
+        Callable[
+            [click.Context, click.Parameter, str],
+            list["click.shell_completion.CompletionItem"] | list[str],
+        ]
+        | None,
         Doc(
             """
             Completion callback accepting any of `ctx`, `param`, and `incomplete`.
@@ -1140,7 +1134,7 @@ def Argument(
         ),
     ] = None,
     default_factory: Annotated[
-        Optional[Callable[[], Any]],
+        Callable[[], Any] | None,
         Doc(
             """
             Provide a custom function that dynamically generates a
@@ -1165,7 +1159,7 @@ def Argument(
     ] = None,
     # TyperArgument
     show_default: Annotated[
-        Union[bool, str, Callable[[], Union[bool, str]]],
+        bool | str | Callable[[], bool | str],
         Doc(
             """
             When set to `False`, don't show the default value of this CLI Argument in
@@ -1221,7 +1215,7 @@ def Argument(
         ),
     ] = False,
     help: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Help text for this CLI Argument. See
@@ -1292,7 +1286,7 @@ def Argument(
     ] = True,
     # Numbers
     min: Annotated[
-        Optional[Union[int, float]],
+        int | float | None,
         Doc(
             """
             For a CLI Argument representing a
@@ -1316,7 +1310,7 @@ def Argument(
         ),
     ] = None,
     max: Annotated[
-        Optional[Union[int, float]],
+        int | float | None,
         Doc(
             """
             For a CLI Argument representing a
@@ -1366,7 +1360,7 @@ def Argument(
     ] = False,
     # DateTime
     formats: Annotated[
-        Optional[List[str]],
+        list[str] | None,
         Doc(
             """
             For a CLI Argument representing a
@@ -1394,7 +1388,7 @@ def Argument(
     ] = None,
     # File
     mode: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             For a CLI Argument representing a
@@ -1414,7 +1408,7 @@ def Argument(
         ),
     ] = None,
     encoding: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Customize the encoding of this CLI Argument represented by a
@@ -1435,7 +1429,7 @@ def Argument(
         ),
     ] = None,
     errors: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             **Note**: you probably shouldn't use this parameter, it is inherited from
@@ -1448,7 +1442,7 @@ def Argument(
         ),
     ] = "strict",
     lazy: Annotated[
-        Optional[bool],
+        bool | None,
         Doc(
             """
             For a CLI Argument representing a
@@ -1633,7 +1627,7 @@ def Argument(
         ),
     ] = False,
     path_type: Annotated[
-        Union[None, Type[str], Type[bytes]],
+        None | type[str] | type[bytes],
         Doc(
             """
             Click path representation, such as `str` or `bytes`. A `Path` annotation
@@ -1722,7 +1716,7 @@ def Argument(
 
 def VersionOption(
     version: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Version text to display. If omitted, look up the installed distribution with
@@ -1739,7 +1733,7 @@ def VersionOption(
         ),
     ],
     package_name: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Installed distribution name used for automatic version lookup. If omitted,
@@ -1748,7 +1742,7 @@ def VersionOption(
         ),
     ] = None,
     prog_name: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Program name included in the message. Defaults to the root context's
@@ -1757,7 +1751,7 @@ def VersionOption(
         ),
     ] = None,
     message: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Percent-format template accepting `%(prog)s`, `%(package)s`, and
@@ -1767,7 +1761,7 @@ def VersionOption(
     ] = None,
     # Option
     help: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Help text for the version flag.
@@ -1783,7 +1777,7 @@ def VersionOption(
         ),
     ] = False,
     group: Annotated[
-        Optional[cloup.OptionGroup],
+        cloup.OptionGroup | None,
         Doc(
             """
             Cloup option group containing the version flag.
@@ -1889,7 +1883,7 @@ def option_group(
         ),
     ],
     help: Annotated[
-        Optional[str],
+        str | None,
         Doc(
             """
             Description of the option group.
@@ -1897,7 +1891,7 @@ def option_group(
         ),
     ] = None,
     constraint: Annotated[
-        Optional[cloup.constraints.Constraint],
+        cloup.constraints.Constraint | None,
         Doc(
             """
             Cloup constraint applied to the options in this group.

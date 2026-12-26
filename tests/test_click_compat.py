@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import Optional
 
 import click
 import pytest
@@ -93,7 +92,7 @@ def test_argument_custom_metavar(default, metavar):
     def main(
         value: str = typer.Argument(default, metavar=metavar, help="Custom value"),
     ):
-        typer.echo(value)
+        typer.echo(value)  # pragma: no cover - help-only callback.
 
     result = CliRunner().invoke(app, ["--help"])
     assert result.exit_code == 0, result.output
@@ -144,7 +143,7 @@ def test_missing_required_parameter(option):
     declaration = typer.Option(...) if option else typer.Argument(...)
 
     @app.command()
-    def main(name: str = declaration):
+    def main(name: str = declaration):  # pragma: no cover - callback must not execute.
         pytest.fail("Missing required parameter reached callback")
 
     result = CliRunner().invoke(app)
@@ -161,7 +160,7 @@ def test_optional_parameter_callback_receives_none():
         return value
 
     @app.command()
-    def main(name: Optional[str] = typer.Option(None, callback=callback)):
+    def main(name: str | None = typer.Option(None, callback=callback)):
         assert name is None
 
     result = CliRunner().invoke(app)
@@ -171,7 +170,7 @@ def test_optional_parameter_callback_receives_none():
 
 @pytest.mark.parametrize("case_sensitive", [False, True])
 def test_enum_defaults_and_normalized_values(case_sensitive):
-    class User(str, Enum):
+    class User(str, Enum):  # noqa: UP042 - exercise ordinary string enum compatibility.
         RICK = "Rick"
         MORTY = "Morty"
 

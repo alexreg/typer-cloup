@@ -28,7 +28,7 @@ def test_help_labels_use_gettext(monkeypatch):
             "normal", group=custom_group, help="Custom option help"
         ),
     ):
-        pass
+        pass  # pragma: no cover - help-only callback.
 
     result = CliRunner().invoke(app, ["--help"])
     assert result.exit_code == 0, result.output

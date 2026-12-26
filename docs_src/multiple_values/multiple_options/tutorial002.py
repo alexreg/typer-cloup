@@ -1,9 +1,7 @@
-from typing import List
-
 import typer_cloup as typer
 
 
-def main(number: List[float] = typer.Option([])):
+def main(number: list[float] = typer.Option([])):
     typer.echo(f"The sum is {sum(number)}")
 
 

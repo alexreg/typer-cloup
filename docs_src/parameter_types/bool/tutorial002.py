@@ -1,9 +1,7 @@
-from typing import Optional
-
 import typer_cloup as typer
 
 
-def main(accept: Optional[bool] = typer.Option(None, "--accept/--reject")):
+def main(accept: bool | None = typer.Option(None, "--accept/--reject")):
     if accept is None:
         typer.echo("I don't know what you want yet")
     elif accept:

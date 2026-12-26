@@ -1,5 +1,3 @@
-from typing import Optional
-
 import pytest
 from cloup import OptionGroup
 
@@ -17,7 +15,7 @@ def test_no_option():
 
         @app.command()
         @option_group("Some group")
-        def main(foo: Optional[str] = typer.Option(None)):  # pragma: no cover
+        def main(foo: str | None = typer.Option(None)):  # pragma: no cover
             pass
 
     assert exc_info.value.args[0] == "you must provide at least one option"
@@ -30,7 +28,7 @@ def test_invalid_group_name():
 
         @app.command()
         @option_group(None)
-        def main(foo: Optional[str] = typer.Option(None)):  # pragma: no cover
+        def main(foo: str | None = typer.Option(None)):  # pragma: no cover
             pass
 
     assert (
@@ -44,7 +42,7 @@ def test_not_parameter():
 
     @app.command()
     @option_group("Some group", "bar")
-    def main(foo: Optional[str] = typer.Option(None)):
+    def main(foo: str | None = typer.Option(None)):
         pass  # pragma: no cover
 
     with pytest.raises(ValueError) as exc_info:

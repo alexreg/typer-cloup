@@ -134,7 +134,7 @@ def test_callback_3_untyped_parameters():
 
     @app.command()
     def main(name: str = typer.Option(..., callback=name_callback)):
-        pass
+        pass  # pragma: no cover - help-only callback.
 
     result = runner.invoke(app, ["--name", "Camila"])
     assert "info name is: main" in result.stdout
@@ -146,8 +146,7 @@ def test_completion_untyped_parameters():
     file_path = Path(__file__).parent / "assets/completion_no_types.py"
     result = subprocess.run(
         [sys.executable, "-m", "coverage", "run", str(file_path)],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         encoding="utf-8",
         env={
             **os.environ,
@@ -168,8 +167,7 @@ def test_completion_untyped_parameters():
 
     result = subprocess.run(
         [sys.executable, "-m", "coverage", "run", str(file_path)],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         encoding="utf-8",
     )
     assert "Hello World" in result.stdout
@@ -179,8 +177,7 @@ def test_completion_untyped_parameters_different_order_correct_names():
     file_path = Path(__file__).parent / "assets/completion_no_types_order.py"
     result = subprocess.run(
         [sys.executable, "-m", "coverage", "run", str(file_path)],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         encoding="utf-8",
         env={
             **os.environ,
@@ -200,8 +197,7 @@ def test_completion_untyped_parameters_different_order_correct_names():
 
     result = subprocess.run(
         [sys.executable, "-m", "coverage", "run", str(file_path)],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         encoding="utf-8",
     )
     assert "Hello World" in result.stdout
@@ -249,7 +245,7 @@ def test_forward_references():
 
 
 def test_context_settings_inheritance_single_command():
-    app = typer.Typer(context_settings=dict(help_option_names=["-h", "--help"]))
+    app = typer.Typer(context_settings={"help_option_names": ["-h", "--help"]})
 
     @app.command()
     def main(name: str):
@@ -307,7 +303,7 @@ def test_invoke_callback_not_command():
 
 
 def test_help_defaults():
-    app = typer.Typer(context_settings=dict(auto_envvar_prefix="TEST"))
+    app = typer.Typer(context_settings={"auto_envvar_prefix": "TEST"})
 
     @app.command()
     def main(
@@ -329,7 +325,7 @@ def test_single_command_inherits_options_metavar():
 
     @app.command()
     def main():
-        pass
+        pass  # pragma: no cover - help-only callback.
 
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0, result.output
@@ -341,15 +337,15 @@ def test_group_commands_inherit_options_metavar_with_overrides():
 
     @app.command()
     def inherited():
-        pass
+        pass  # pragma: no cover - help-only callback.
 
     @app.command(options_metavar="[LOCAL]")
     def local():
-        pass
+        pass  # pragma: no cover - help-only callback.
 
     @app.command(options_metavar="")
     def no_label():
-        pass
+        pass  # pragma: no cover - help-only callback.
 
     for args, expected in [
         (["--help"], "Usage: app [FLAGS] COMMAND [ARGS]..."),
@@ -368,11 +364,11 @@ def test_subapp_options_metavar_precedence():
 
     @child.callback(options_metavar="[CALLBACK]")
     def callback():
-        pass
+        pass  # pragma: no cover - help-only callback.
 
     @child.command()
     def run():
-        pass
+        pass  # pragma: no cover - help-only callback.
 
     app.add_sub(child, name="child")
     for args, expected in [

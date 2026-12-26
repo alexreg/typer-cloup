@@ -1,5 +1,3 @@
-from typing import Optional
-
 import typer_cloup as typer
 
 __version__ = "0.1.0"
@@ -19,7 +17,7 @@ def name_callback(name: str):
 
 def main(
     name: str = typer.Option(..., callback=name_callback),
-    version: Optional[bool] = typer.Option(
+    version: bool | None = typer.Option(
         None, "--version", callback=version_callback, is_eager=True
     ),
 ):

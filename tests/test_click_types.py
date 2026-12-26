@@ -1,4 +1,4 @@
-from typing import Annotated, Any, List
+from typing import Annotated, Any
 
 import click.types
 import pytest
@@ -125,7 +125,7 @@ def test_typer_shell_quoted_list():
 
     @app.command()
     def main(
-        names: List[str] = typer.Argument(..., shell_quoted_list=True, envvar="NAMES"),
+        names: list[str] = typer.Argument(..., shell_quoted_list=True, envvar="NAMES"),
     ):
         for name in names:
             typer.echo(f"Hello {name}")

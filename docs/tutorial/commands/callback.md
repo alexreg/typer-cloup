@@ -168,6 +168,7 @@ For example:
 ```Python
 import click
 
+
 @click.group()
 def cli():
     pass

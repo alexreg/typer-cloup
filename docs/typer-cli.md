@@ -29,7 +29,7 @@ You can also use **Typer CLI** to generate Markdown documentation for your own *
 
 ---
 
-**Documentation**: <a href="https://typer-cloup.netlify.app/typer-cloup-cli/" target="_blank">https://typer-cloup.netlify.app/typer-cloup-cli/</a>
+**Documentation**: <a href="https://typer-cloup.pages.dev/typer-cloup-cli/" target="_blank">https://typer-cloup.pages.dev/typer-cloup-cli/</a>
 
 **Source Code for Typer CLI**: <a href="https://github.com/alexreg/typer-cloup-cli" target="_blank">https://github.com/alexreg/typer-cloup-cli</a>
 

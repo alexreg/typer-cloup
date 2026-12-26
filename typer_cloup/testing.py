@@ -1,5 +1,6 @@
 import re
-from typing import IO, Annotated, Any, Mapping, Optional, Sequence, Union
+from collections.abc import Mapping, Sequence
+from typing import IO, Annotated, Any
 
 from annotated_doc import Doc
 from click.testing import CliRunner as ClickCliRunner  # noqa
@@ -23,7 +24,7 @@ class CliRunner(ClickCliRunner):
             ),
         ],
         args: Annotated[
-            Optional[Union[str, Sequence[str]]],
+            str | Sequence[str] | None,
             Doc(
                 """
                 Command-line arguments as a string or sequence of strings.
@@ -31,7 +32,7 @@ class CliRunner(ClickCliRunner):
             ),
         ] = None,
         input: Annotated[
-            Optional[Union[bytes, str, IO[Any]]],
+            bytes | str | IO[Any] | None,
             Doc(
                 """
                 Text, bytes, or a stream used as standard input.
@@ -39,7 +40,7 @@ class CliRunner(ClickCliRunner):
             ),
         ] = None,
         env: Annotated[
-            Optional[Mapping[str, str]],
+            Mapping[str, str] | None,
             Doc(
                 """
                 Environment variable overrides for this invocation.

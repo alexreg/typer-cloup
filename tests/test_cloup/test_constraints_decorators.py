@@ -1,5 +1,3 @@
-from typing import Optional
-
 from cloup.constraints import RequireAtLeast, mutually_exclusive
 
 import typer_cloup as typer
@@ -15,16 +13,16 @@ app = typer.Typer()
 @constraint(mutually_exclusive, "foo", "bar")
 @constraint(RequireAtLeast(1), "pippo", "pluto")
 def main(
-    foo: Optional[str] = typer.Option(
+    foo: str | None = typer.Option(
         None, help="This text should describe the option --foo."
     ),
-    bar: Optional[str] = typer.Option(
+    bar: str | None = typer.Option(
         None, help="This text should describe the option --bar."
     ),
-    pippo: Optional[str] = typer.Option(
+    pippo: str | None = typer.Option(
         None, help="This text should describe the option --pippo."
     ),
-    pluto: Optional[str] = typer.Option(
+    pluto: str | None = typer.Option(
         None, help="This text should describe the option --pluto."
     ),
 ):

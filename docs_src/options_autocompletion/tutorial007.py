@@ -1,5 +1,3 @@
-from typing import List
-
 from click.shell_completion import CompletionItem
 
 import typer_cloup as typer
@@ -25,7 +23,7 @@ app = typer.Typer()
 
 @app.command()
 def main(
-    name: List[str] = typer.Option(
+    name: list[str] = typer.Option(
         ["World"], help="The name to say hi to.", shell_complete=complete_name
     ),
 ):

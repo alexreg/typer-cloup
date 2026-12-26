@@ -4,9 +4,9 @@ from typer_cloup.testing import CliRunner
 runner = CliRunner()
 
 app = typer.Typer(
-    context_settings=dict(
-        help_option_names=["-h", "--help"],
-    )
+    context_settings={
+        "help_option_names": ["-h", "--help"],
+    }
 )
 
 

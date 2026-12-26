@@ -1,6 +1,7 @@
 import shlex
+from collections.abc import Sequence
 from enum import Enum
-from typing import Any, List, Optional, Sequence, TypeVar, Union
+from typing import Any, Optional, TypeVar
 
 import click
 
@@ -8,7 +9,7 @@ ChoiceValue = TypeVar("ChoiceValue")
 
 
 class TyperChoice(click.Choice[ChoiceValue]):
-    def normalize_choice(self, choice: Any, ctx: Optional[click.Context]) -> str:
+    def normalize_choice(self, choice: Any, ctx: click.Context | None) -> str:
         # Click 8.2 normalizes Enum names; Typer accepts their values instead.
         value = str(choice.value) if isinstance(choice, Enum) else str(choice)
         if ctx is not None and ctx.token_normalize_func is not None:
@@ -18,9 +19,7 @@ class TyperChoice(click.Choice[ChoiceValue]):
         return value
 
 
-class ShellQuotedList(
-    click.ParamType[Optional[List[str]], Union[str, List[str], None]]
-):
+class ShellQuotedList(click.ParamType[list[str] | None, str | list[str] | None]):
     """A Click parameter type that splits strings using `shlex.split()`.
 
     Quoted substrings stay together as individual items. Existing lists and
@@ -32,10 +31,10 @@ class ShellQuotedList(
 
     def convert(
         self,
-        value: Union[str, List[str], None],
+        value: str | list[str] | None,
         param: Optional["click.Parameter"],
         ctx: Optional["click.Context"],
-    ) -> Optional[List[str]]:
+    ) -> list[str] | None:
         if value is None:
             return None
         elif isinstance(value, list):

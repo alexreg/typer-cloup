@@ -8,8 +8,7 @@ from docs_src.commands.help import tutorial001 as mod
 def test_completion_complete_subcommand_bash():
     result = subprocess.run(
         [sys.executable, "-m", "coverage", "run", mod.__file__, " "],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         encoding="utf-8",
         env={
             **os.environ,
@@ -25,8 +24,7 @@ def test_completion_complete_subcommand_bash():
 def test_completion_complete_subcommand_bash_invalid():
     result = subprocess.run(
         [sys.executable, "-m", "coverage", "run", mod.__file__, " "],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         encoding="utf-8",
         env={
             **os.environ,
@@ -42,8 +40,7 @@ def test_completion_complete_subcommand_bash_invalid():
 def test_completion_complete_subcommand_bash_argument():
     result = subprocess.run(
         [sys.executable, "-m", "coverage", "run", mod.__file__, " "],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         encoding="utf-8",
         env={
             **os.environ,
@@ -59,8 +56,7 @@ def test_completion_complete_subcommand_bash_argument():
 def test_completion_complete_subcommand_zsh():
     result = subprocess.run(
         [sys.executable, "-m", "coverage", "run", mod.__file__, " "],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         encoding="utf-8",
         env={
             **os.environ,
@@ -79,8 +75,7 @@ def test_completion_complete_subcommand_zsh():
 def test_completion_complete_subcommand_fish():
     result = subprocess.run(
         [sys.executable, "-m", "coverage", "run", mod.__file__, " "],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         encoding="utf-8",
         env={
             **os.environ,

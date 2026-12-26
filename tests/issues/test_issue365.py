@@ -7,10 +7,10 @@ ARG_HELP_TEXT = "This is an argument with a very long help text. " * 10
 runner = CliRunner()
 
 app = typer.Typer(
-    context_settings=dict(
-        max_content_width=TERMINAL_WIDTH,
-        terminal_width=TERMINAL_WIDTH,
-    )
+    context_settings={
+        "max_content_width": TERMINAL_WIDTH,
+        "terminal_width": TERMINAL_WIDTH,
+    }
 )
 
 

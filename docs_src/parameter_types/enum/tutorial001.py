@@ -3,7 +3,7 @@ from enum import Enum
 import typer_cloup as typer
 
 
-class NeuralNetwork(str, Enum):
+class NeuralNetwork(str, Enum):  # noqa: UP042 - demonstrate ordinary string enums.
     simple = "simple"
     conv = "conv"
     lstm = "lstm"

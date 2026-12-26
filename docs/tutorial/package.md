@@ -249,6 +249,7 @@ The `app` in `"rick_portal_gun.main:app"` is the thing to import from the module
 
 ```Python
 from rick_portal_gun.main import app
+
 app()
 ```
 
@@ -435,6 +436,7 @@ Then in that file you can execute your **Typer** program:
 
 ```Python
 from .main import app
+
 app()
 ```
 
@@ -481,6 +483,7 @@ So, to fix the help text to use the correct program name when called with `pytho
 
 ```Python
 from .main import app
+
 app(prog_name="rick-portal-gun")
 ```
 
@@ -696,7 +699,7 @@ build-backend = "poetry.masonry.api"
 And in the file `rick_portal_gun/__init__.py`:
 
 ```Python
-__version__ = '0.2.0'
+__version__ = "0.2.0"
 ```
 
 And then build and publish again:

@@ -197,6 +197,7 @@ def test_default_factory(annotated):
     [
         ("multiple", "MultipleTyperAnnotationsError", "multiple"),
         ("mixed", "MixedAnnotatedAndDefaultStyleError", "together"),
+        ("mixed-option", "MixedAnnotatedAndDefaultStyleError", "default value"),
         ("argument-default", "AnnotatedParamWithDefaultValueError", "with `=`"),
         ("annotated-factory", "DefaultFactoryAndDefaultValueError", "default_factory"),
         ("legacy-factory", "DefaultFactoryAndDefaultValueError", "default_factory"),
@@ -210,6 +211,9 @@ def test_invalid_declarations(kind, error, message):
     elif kind == "mixed":
         annotation = Annotated[str, typer.Argument()]
         default = typer.Option("value")
+    elif kind == "mixed-option":
+        annotation = Annotated[str, typer.Option()]
+        default = typer.Option("value")
     elif kind == "argument-default":
         annotation = Annotated[str, typer.Argument("value")]
     elif kind == "annotated-factory":
@@ -220,7 +224,7 @@ def test_invalid_declarations(kind, error, message):
     app = typer.Typer()
 
     @app.command()
-    def main(value: annotation = default):
+    def main(value: annotation = default):  # pragma: no cover - declaration must fail.
         pytest.fail("Invalid declaration reached command")
 
     with pytest.raises(getattr(utils, error), match=message):

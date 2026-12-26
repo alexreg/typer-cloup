@@ -1,5 +1,8 @@
-#!/usr/bin/env bash -ex
+#!/usr/bin/env bash
 
-python3 -m mypy --install-types --non-interactive typer_cloup
-ruff check typer_cloup tests docs_src
-ruff format typer_cloup tests docs_src --check
+set -ex
+
+mypy typer_cloup
+ty check typer_cloup
+ruff check typer_cloup tests docs_src scripts
+ruff format typer_cloup tests docs_src scripts --check

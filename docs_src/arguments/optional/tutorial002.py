@@ -1,9 +1,7 @@
-from typing import Optional
-
 import typer_cloup as typer
 
 
-def main(name: Optional[str] = typer.Argument(None)):
+def main(name: str | None = typer.Argument(None)):
     if name is None:
         typer.echo("Hello World!")
     else:

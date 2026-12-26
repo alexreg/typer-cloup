@@ -55,8 +55,9 @@ all = [
   "docstring_parser >= 0.17.0, < 1.0",
 ]
 dev = [
-  "pre-commit ~= 2.19.0",
-  "ruff == 0.17.3",
+  "prek >= 0.3.2",
+  "ruff >= 0.16.0",
+  "zizmor >= 1.23.1",
 ]
 doc = [
   "cairosvg ~= 2.5.2",
@@ -67,19 +68,32 @@ doc = [
   "mkdocstrings >= 1.0.8, < 2.0",
   "mkdocstrings-python >= 2.0.10, < 3.0",
   "pillow ~= 9.3.0",
-  "ruff == 0.17.3",
+  "ruff >= 0.16.0",
 ]
 test = [
-  "coverage >= 7.15.4, < 8.0",
+  "coverage[toml] >= 7.13",
+  "mypy >= 1.19.1",
+  "pydantic[email] >= 2.5.3",
+  "ty >= 0.0.25",
+  "pytest >= 9.0.0",
+  "pytest-cov >= 7.0.0",
+  "pytest-sugar >= 1.0.0",
+  "pytest-xdist >= 3.6.1",
+  "rich >= 12.3.0",
+  "ruff >= 0.16.0",
+  "shellingham >= 1.3.0",
   "docstring_parser >= 0.17.0, < 1.0",
-  "mypy ~= 2.4",
-  "pytest >= 9.1.1, < 10.0",
-  "pytest-cov >= 7.1.0, < 8.0",
-  "pytest-sugar >= 1.1.1, < 2.0",
-  "pytest-xdist >= 3.8.0, < 4.0",
-  "ruff == 0.17.3",
 ]
 
+[dependency-groups]
+dev = [
+  {include-group = "tests"},
+  {include-group = "docs"},
+  "prek >= 0.3.2",
+  "zizmor >= 1.23.1",
+]
+docs = ["typer-cloup[doc]"]
+tests = ["typer-cloup[test]"]
 [tool.pdm]
 version = {source = "file", path = "typer_cloup/__init__.py"}
 distribution = true
@@ -89,47 +103,84 @@ includes = ["typer_cloup/"]
 excludes = ["**/.mypy_cache/", "**/.pytest_cache/", "**/.ruff_cache/", "**/.DS_Store"]
 source-includes = [
   ".coveragerc",
+  ".python-version",
   "docs/",
   "docs_src/",
   "mypy.ini",
   "scripts/",
   "tests/",
+  "uv.lock",
 ]
 
 [tool.ruff]
-required-version = "==0.17.3"
 target-version = "py311"
 line-length = 88
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "UP"]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP", # pyupgrade
+    "TID", # flake8-tidy-imports
+]
 ignore = [
-  "E721",  # Preserve existing runtime type comparisons.
-  # Keep broader modernization separate from the tooling migration.
-  "UP006", # Builtin collection annotations.
-  "UP007", # `Union` annotations.
-  "UP022", # `subprocess.run(capture_output=True)`.
-  "UP031", # Percent-format strings.
-  "UP032", # `str.format()` to f-strings.
-  "UP035", # Deprecated typing imports.
-  "UP042", # `str`/`Enum` to `StrEnum` changes runtime behavior.
-  "UP045", # `Optional` annotations.
+    "E501",  # line too long, handled by black
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+    "TID252", # relative imports okay
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Package imports may be public re-exports.
 "**/__init__.py" = ["F401"]
-# Preserve tutorial import order and the existing pyupgrade exception.
 "docs_src/subcommands/tutorial001/main.py" = ["I"]
 "docs_src/subcommands/tutorial003/lands.py" = ["I"]
 "docs_src/subcommands/tutorial003/main.py" = ["I"]
-"docs_src/progressbar/tutorial004.py" = ["UP"]
-# Keep the named confirmation result in the tutorial example.
+# This file is more readable without yield from
+"docs_src/progressbar/tutorial004.py" = ["UP028", "B007"]
+# Default mutable data structure
+"docs_src/options_autocompletion/tutorial006.py" = ["B006"]
+"docs_src/multiple_values/multiple_options/tutorial002.py" = ["B006"]
+"docs_src/options_autocompletion/tutorial007.py" = ["B006"]
+"docs_src/options_autocompletion/tutorial008.py" = ["B006"]
+"docs_src/options_autocompletion/tutorial009.py" = ["B006"]
+"docs_src/parameter_types/enum/tutorial003.py" = ["B006"]
+# Loop control variable `value` not used within loop body
+"docs_src/progressbar/tutorial001.py" = ["B007"]
+"docs_src/progressbar/tutorial003.py" = ["B007"]
+"docs_src/progressbar/tutorial005.py" = ["B007"]
+"docs_src/progressbar/tutorial006.py" = ["B007"]
+# Local variable `delete` is assigned to but never used
 "docs_src/prompt/tutorial003.py" = ["F841"]
+# No need to worry about lazy imports in docs or scripts
+"docs_src/*" = ["TID"]
+"scripts/*" = ["TID253"]
 
 [tool.ruff.lint.isort]
-known-third-party = ["typer", "click", "cloup"]
-known-first-party = ["typer_cloup", "reigns", "towns", "lands", "items", "users"]
+known-third-party = ["typer"]
+# For docs_src/subcommands/tutorial003/
+known-first-party = ["reigns", "towns", "lands", "items", "users"]
+
+[tool.ruff.lint.pyupgrade]
+# Preserve types, even if a file imports `from __future__ import annotations`.
+keep-runtime-typing = true
+
+[tool.ruff.lint.flake8-tidy-imports]
+# Import these from within functions (lazy), not at the module level (TID253)
+banned-module-level-imports = ["pydantic"]
+
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.typos.files]
+extend-exclude = ["coverage/", "dist/", "docs/img/", "docs/release-notes.md", "htmlcov/", "site/", "uv.lock"]
+
+[tool.typos.default.extend-identifiers]
+alls = "alls"
+Ines = "Ines"
 
 [tool.pytest.ini_options]
 addopts = [

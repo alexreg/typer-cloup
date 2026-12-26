@@ -5,7 +5,7 @@ runner = CliRunner()
 
 
 def test_autoenv_prefix():
-    app = typer.Typer(context_settings=dict(auto_envvar_prefix="TEST"))
+    app = typer.Typer(context_settings={"auto_envvar_prefix": "TEST"})
 
     @app.command()
     def hello(
@@ -47,7 +47,7 @@ def test_autoenv_prefix():
 
 
 def test_autoenv_prefix_empty():
-    app = typer.Typer(context_settings=dict(auto_envvar_prefix=""))
+    app = typer.Typer(context_settings={"auto_envvar_prefix": ""})
 
     @app.command()
     def hello(

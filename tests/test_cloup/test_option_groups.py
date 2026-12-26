@@ -1,5 +1,3 @@
-from typing import Optional
-
 from cloup import OptionGroup
 from cloup.constraints import RequireAtLeast, mutually_exclusive
 
@@ -23,16 +21,16 @@ opt_group_2 = OptionGroup(
 
 @app.command()
 def main(
-    foo: Optional[str] = typer.Option(
+    foo: str | None = typer.Option(
         None, group=opt_group_1, help="This text should describe the option --foo."
     ),
-    bar: Optional[str] = typer.Option(
+    bar: str | None = typer.Option(
         None, group=opt_group_1, help="This text should describe the option --bar."
     ),
-    pippo: Optional[str] = typer.Option(
+    pippo: str | None = typer.Option(
         None, group=opt_group_2, help="This text should describe the option --pippo."
     ),
-    pluto: Optional[str] = typer.Option(
+    pluto: str | None = typer.Option(
         None, group=opt_group_2, help="This text should describe the option --pluto."
     ),
 ):

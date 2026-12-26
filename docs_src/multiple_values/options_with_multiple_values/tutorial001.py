@@ -1,9 +1,7 @@
-from typing import Tuple
-
 import typer_cloup as typer
 
 
-def main(user: Tuple[str, int, bool] = typer.Option((None, None, None))):
+def main(user: tuple[str, int, bool] = typer.Option((None, None, None))):
     username, coins, is_wizard = user
     if not username:
         typer.echo("No user provided")

@@ -11,7 +11,7 @@ def iterate_user_ids():
 def main():
     total = 0
     with typer.progressbar(iterate_user_ids(), length=100) as progress:
-        for value in progress:
+        for _value in progress:
             # Fake processing time
             time.sleep(0.01)
             total += 1

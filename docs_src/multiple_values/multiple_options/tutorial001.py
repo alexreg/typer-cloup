@@ -1,9 +1,7 @@
-from typing import List, Optional
-
 import typer_cloup as typer
 
 
-def main(user: Optional[List[str]] = typer.Option(None)):
+def main(user: list[str] | None = typer.Option(None)):
     if not user:
         typer.echo("No provided users")
         raise typer.Abort()

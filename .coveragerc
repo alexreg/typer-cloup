@@ -5,5 +5,13 @@ source =
     tests
     docs_src
 
+relative_files = True
 parallel = True
 context = '${CONTEXT}'
+
+[report]
+exclude_lines =
+    pragma: no cover
+    @overload
+    if __name__ == "__main__":
+    if TYPE_CHECKING:
