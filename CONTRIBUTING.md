@@ -1,1 +1,1 @@
-Please read the [Development - Contributing](https://typer-cloup.netlify.app/contributing/) guidelines in the documentation site.
+Please read the [Development - Contributing](https://typer-cloup.pages.dev/contributing/) guidelines in the documentation site.
