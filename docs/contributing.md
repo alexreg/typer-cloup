@@ -16,8 +16,7 @@ uv sync --locked
 
 This creates `.venv`, installs the project in editable mode, and installs the
 locked development, test, and documentation dependencies. The Python version is
-selected from `.python-version`. As in upstream Typer, the package build backend
-is `pdm-backend`; uv installs it automatically when building the project.
+selected from `.python-version`.
 
 Run commands with `uv run` to use this environment. Changes to the local
 `typer_cloup` source take effect without reinstalling the project.
@@ -42,15 +41,19 @@ Run `uv run bash scripts/lint.sh` to check formatting, lint rules, and types.
 The pre-commit workflow runs the existing hooks with prek; locally, use
 `uv run prek run --all-files`.
 
-Install the local Git hook with `uv run prek install --force` to replace an
-older pre-commit runner. The upstream hook configuration uses prek's
-`language: unsupported` entries.
+Install the local Git hook with `uv run prek install --force`.
 
 ## Docs
 
 The documentation uses [Zensical](https://zensical.org/).
 
 All the documentation is in Markdown format in the directory `./docs`.
+
+To lint the repository's Markdown files, with Node.js and npm installed, run:
+
+```console
+npx markdownlint-cli2 '*.md' '.github/**/*.md' 'docs/**/*.md'
+```
 
 Many of the tutorials have blocks of code.
 
