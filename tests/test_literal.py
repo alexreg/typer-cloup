@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 import pytest
 
@@ -108,3 +108,52 @@ def test_equal_literal_values_keep_distinct_types():
 
     result = runner.invoke(app, ["--help"])
     assert "{1|True}" in result.output
+
+
+def test_literal_items_in_list_and_tuple():
+    app = typer.Typer()
+    values = []
+
+    @app.command()
+    def main(
+        levels: list[Literal[1, 2]],
+        pair: Annotated[
+            tuple[Literal["A", "B"], int], typer.Option(case_sensitive=False)
+        ],
+    ):
+        values.append((levels, pair))
+
+    result = runner.invoke(app, ["1", "2", "--pair", "a", "3"])
+    assert result.exit_code == 0, result.output
+    assert values == [([1, 2], ("A", 3))]
+
+    result = runner.invoke(app, ["1", "3", "--pair", "a", "3"])
+    assert result.exit_code == 2
+    result = runner.invoke(app, ["1", "--pair", "c", "3"])
+    assert result.exit_code == 2
+
+    result = runner.invoke(app, ["--help"])
+    assert result.exit_code == 0, result.output
+    assert "LEVELS:{1|2}..." in result.output
+    assert "--pair <a|b,integer>..." in result.output
+
+
+def test_shell_quoted_literal_list():
+    app = typer.Typer()
+    values = []
+
+    @app.command()
+    def main(
+        items: Annotated[
+            list[Literal["one item", "two"]],
+            typer.Argument(shell_quoted_list=True),
+        ],
+    ):
+        values.append(items)
+
+    result = runner.invoke(app, ["'one item' two"])
+    assert result.exit_code == 0, result.output
+    assert values == [["one item", "two"]]
+
+    result = runner.invoke(app, ["invalid"])
+    assert result.exit_code == 2

@@ -67,6 +67,19 @@ class TyperLiteralChoice(click.Choice[ChoiceValue]):
         return f"{value!r} is not one of {labels}."
 
 
+class TyperLiteralTuple(click.Tuple):
+    """Show literal choices in tuple metavars instead of a generic type name."""
+
+    def get_metavar(self, param: click.Parameter, ctx: click.Context) -> str:
+        labels = []
+        for item_type in self.types:
+            if isinstance(item_type, TyperLiteralChoice):
+                labels.append(item_type.get_metavar(param, ctx)[1:-1])
+            else:
+                labels.append(item_type.name)
+        return f"<{','.join(labels)}>"
+
+
 class ShellQuotedList(click.ParamType[list[str] | None, str | list[str] | None]):
     """A Click parameter type that splits strings using `shlex.split()`.
 

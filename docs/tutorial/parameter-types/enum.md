@@ -107,7 +107,6 @@ different casing. The function still receives the spelling declared in
 `Literal`. Use an annotation such as `Literal["simple", "conv"] | None` with a
 default of `None` for an optional value.
 
-!!! note
-    `Literal` inside list or tuple annotations, such as
-    `list[Literal["simple", "conv"]]`, is currently unsupported. This also applies
-    to lists declared with `shell_quoted_list=True`.
+You can also use `Literal` for items in a list or positions in a tuple, such as
+`list[Literal["simple", "conv"]]` or `tuple[Literal["simple", "conv"], int]`.
+This works with `shell_quoted_list=True` as well.

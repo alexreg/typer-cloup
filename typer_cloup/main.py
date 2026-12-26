@@ -52,6 +52,7 @@ from .param_types import (
     ShellQuotedList,
     TyperChoice,
     TyperLiteralChoice,
+    TyperLiteralTuple,
 )
 from .utils import get_params_from_function
 
@@ -1751,6 +1752,15 @@ def generate_list_convertor(
     return internal_convertor
 
 
+def generate_literal_convertor(
+    literal_type: click.ParamType[Any],
+) -> Callable[[Any], Any]:
+    def convertor(value: Any) -> Any:
+        return literal_type.convert(value, None, click.get_current_context(silent=True))
+
+    return convertor
+
+
 def generate_tuple_convertor(
     types: Sequence[Any],
 ) -> Callable[[tuple[Any, ...] | None], tuple[Any, ...] | None]:
@@ -1967,9 +1977,10 @@ def get_click_param(
         # Handle Tuples and Lists
         if lenient_issubclass(origin, list):
             main_type = get_args(main_type)[0]
-            assert parameter_info.type is not None or not get_origin(main_type), (
-                "List types with complex sub-types are not currently supported"
-            )
+            assert parameter_info.type is not None or get_origin(main_type) in (
+                None,
+                Literal,
+            ), "List types with complex sub-types are not currently supported"
             if parameter_info.shell_quoted_list and parameter_info.type is None:
                 parameter_type = SHELL_QUOTED_LIST
             else:
@@ -1977,15 +1988,20 @@ def get_click_param(
         elif lenient_issubclass(origin, tuple):
             types = []
             for type_ in get_args(main_type):
-                assert parameter_info.type is not None or not get_origin(type_), (
-                    "Tuple types with complex sub-types are not currently supported"
-                )
+                assert parameter_info.type is not None or get_origin(type_) in (
+                    None,
+                    Literal,
+                ), "Tuple types with complex sub-types are not currently supported"
                 types.append(
                     parameter_info.type
                     if parameter_info.type is not None
                     else get_click_type(annotation=type_, parameter_info=parameter_info)
                 )
-            parameter_type = tuple(types)
+            parameter_type = (
+                TyperLiteralTuple(types)
+                if any(isinstance(type_, TyperLiteralChoice) for type_ in types)
+                else tuple(types)
+            )
             is_tuple = True
     if parameter_type is None and parameter_info.type is not None:
         main_type = parameter_info.type
@@ -1995,6 +2011,11 @@ def get_click_param(
             annotation=main_type, parameter_info=parameter_info
         )
     convertor = determine_type_convertor(main_type)
+    if parameter_type is SHELL_QUOTED_LIST and get_origin(main_type) is Literal:
+        literal_type = get_click_type(
+            annotation=main_type, parameter_info=parameter_info
+        )
+        convertor = generate_literal_convertor(literal_type)
     if is_list or parameter_type is SHELL_QUOTED_LIST:
         convertor = generate_list_convertor(
             convertor=convertor, default_value=default_value
