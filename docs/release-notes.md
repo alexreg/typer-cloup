@@ -2,6 +2,8 @@
 
 ## Latest Changes
 
+## 0.12.0 (2026-12-26)
+
 ### Features
 
 * ✨ Export `TyperCommand` and `TyperGroup` at package root
